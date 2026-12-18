@@ -10,6 +10,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <!-- JSZip：支援瀏覽器端直接解壓縮 ZIP 批次匯入圖片 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- canvas-confetti：慶祝彩帶花灑動畫 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     body { font-family: 'Noto Sans TC', sans-serif; }
@@ -17,6 +19,11 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
   </style>
 </head>
@@ -29,7 +36,7 @@
         <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-sm group-hover:bg-teal-700 transition">🤟</span>
         <div>
           <h1 class="font-bold text-lg text-slate-800 leading-tight">手語辭彙全班同步線上測驗</h1>
-          <p class="text-xs text-slate-500">雲端同步題庫 · 勾選隨機抽題 · 填空／5選1選擇題</p>
+          <p class="text-xs text-slate-500">雲端同步題庫 · 限時倒數 · TOP 5 花灑頒獎</p>
         </div>
       </button>
 
@@ -51,21 +58,21 @@
       <div class="text-center mb-10">
         <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-3">雲端同步教室</span>
         <h2 class="text-3xl font-black text-slate-800 mb-3">請選擇您的身分進入測驗</h2>
-        <p class="text-slate-600">老師建立房間並設定題型（填空／5選1選擇題）、題數與總分後，全班同學輸入 4 位數代碼即可同步連線作答。</p>
+        <p class="text-slate-600">老師建立房間並設定題型（填空／5選1選擇題）、題數、總分與考試時間後，全班輸入 4 位數代碼即可同步作答。</p>
       </div>
 
       <div class="grid md:grid-cols-2 gap-6">
         <button onclick="switchView('student-join')" class="bg-white rounded-2xl p-8 border-2 border-transparent hover:border-teal-500 shadow-sm hover:shadow-md transition text-left group">
           <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-105 transition">🎓</div>
           <h3 class="text-xl font-bold text-slate-800 mb-2">我是學生</h3>
-          <p class="text-slate-500 text-sm leading-relaxed">輸入老師提供的 4 位數測驗代碼與座號姓名，進入等待大廳並開始作答。</p>
+          <p class="text-slate-500 text-sm leading-relaxed">輸入老師提供的 4 位數測驗代碼與班級、座號、姓名，進入等待大廳並開始作答。</p>
           <span class="inline-flex items-center gap-1 mt-5 text-teal-600 font-bold text-sm">加入測驗 →</span>
         </button>
 
         <button onclick="enterTeacher()" class="bg-white rounded-2xl p-8 border-2 border-transparent hover:border-amber-500 shadow-sm hover:shadow-md transition text-left group">
           <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-105 transition">🧑‍🏫</div>
           <h3 class="text-xl font-bold text-slate-800 mb-2">我是老師</h3>
-          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片（跨電腦自動同步題庫）、勾選隨機出題並匯出成績 CSV。</p>
+          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片（跨電腦自動同步）、控時測驗並匯出成績 CSV。</p>
           <span class="inline-flex items-center gap-1 mt-5 text-amber-600 font-bold text-sm">進入主控台 →</span>
         </button>
       </div>
@@ -76,7 +83,7 @@
       </div>
     </section>
 
-    <!-- ==================== 學生：加入房間 ==================== -->
+    <!-- ==================== 學生：加入房間（班級、座號、姓名分 3 欄） ==================== -->
     <section id="view-student-join" class="hidden fade-in max-w-md mx-auto py-8">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-7">
         <h2 class="text-2xl font-bold text-slate-800 mb-1">加入手語測驗</h2>
@@ -88,11 +95,25 @@
             <input id="joinCode" type="text" maxlength="4" pattern="\d{4}" required placeholder="例如：1234"
               class="w-full px-4 py-3 text-center text-2xl tracking-[0.5em] font-black rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
           </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">座號與姓名</label>
-            <input id="joinName" type="text" required placeholder="例如：05 王小明"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">班級</label>
+              <input id="joinClass" type="text" required placeholder="例如：701"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">座號</label>
+              <input id="joinSeat" type="text" required placeholder="例如：05"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">姓名</label>
+              <input id="joinName" type="text" required placeholder="王小明"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+            </div>
           </div>
+
           <p id="joinError" class="hidden text-sm text-rose-600 font-medium"></p>
           <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-sm transition">
             進入等待大廳
@@ -112,8 +133,8 @@
 
         <div class="bg-slate-50 rounded-xl p-4 mb-6 text-left">
           <div class="flex justify-between text-xs font-bold text-slate-500 mb-2">
-            <span>已加入同學</span>
-            <span id="lobbyCount">0 人</span>
+            <span>參加測驗總人數</span>
+            <span id="lobbyCount" class="text-teal-700">0 人</span>
           </div>
           <div id="lobbyPlayers" class="flex flex-wrap gap-2"></div>
         </div>
@@ -127,12 +148,15 @@
     <!-- ==================== 學生：作答介面 ==================== -->
     <section id="view-student-quiz" class="hidden fade-in max-w-2xl mx-auto">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-sm">
+        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm">
           <div class="flex items-center gap-2">
             <span class="font-bold text-slate-700">第 <span id="stuQIndex">1</span> / <span id="stuQTotal">4</span> 題</span>
             <span id="stuBookBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800"></span>
           </div>
-          <span id="stuModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">自主作答</span>
+          <div class="flex items-center gap-2">
+            <span id="stuTimerBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-800 font-mono">⏱️ --:--</span>
+            <span id="stuModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">自主作答</span>
+          </div>
           <span class="font-bold text-teal-700">目前得分：<span id="stuScore">0</span></span>
         </div>
         <div class="h-1.5 bg-slate-100">
@@ -176,17 +200,37 @@
       </div>
     </section>
 
-    <!-- ==================== 學生：結算與排行榜 ==================== -->
+    <!-- ==================== 學生：等待全班完成（已交卷但測驗尚未結束） ==================== -->
+    <section id="view-student-waiting-end" class="hidden fade-in max-w-xl mx-auto py-12 text-center">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-4">
+        <div class="text-5xl">✅</div>
+        <h2 class="text-2xl font-black text-slate-800">您已完成所有題目！</h2>
+        <p class="text-slate-600 text-sm">系統將於 <b>全班同學皆作答完畢</b> 或 <b>倒數時間結束</b> 後，統一統計並公佈 TOP 5 榮譽榜。</p>
+        <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 font-bold text-sm">
+          <span>已完成進度：</span>
+          <span id="stuWaitFinishCount" class="text-lg font-black">0 / 0 人</span>
+        </div>
+        <div id="stuWaitTimerBox" class="hidden text-sm font-bold text-rose-600 font-mono">⏱️ 剩餘時間：<span id="stuWaitTimer">--:--</span></div>
+        <div class="flex items-center justify-center gap-2 text-teal-600 text-xs font-medium animate-pulse pt-2">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>等待其他同學交卷中...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 學生：結算與排行榜（僅 ended 後顯示） ==================== -->
     <section id="view-student-result" class="hidden fade-in max-w-3xl mx-auto space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
         <div class="text-5xl mb-3">🎉</div>
         <h2 class="text-2xl font-black text-slate-800 mb-1">測驗結束！</h2>
-        <p class="text-slate-500 mb-5"><span id="resName"></span>，您的最終成績如下</p>
+        <p class="text-slate-500 mb-5"><span id="resName"></span>，您的最終成績如下（全班共 <span id="resTotalPlayers" class="font-bold text-slate-700">0</span> 人參加）</p>
         <div class="inline-flex items-baseline gap-1 px-8 py-4 rounded-2xl bg-teal-50 text-teal-800">
           <span id="resScore" class="text-5xl font-black">0</span>
           <span class="text-xl font-bold">/ <span id="resMaxScore">100</span> 分</span>
         </div>
         <p class="mt-3 text-sm text-slate-600">答對 <span id="resCorrect" class="font-bold text-teal-700">0</span> / <span id="resTotal">0</span> 題</p>
+        <button onclick="openTop5Modal(currentRoomData, true)" class="mt-4 px-4 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+          🏆 再看一次前 5 名花灑頒獎
+        </button>
       </div>
 
       <div class="grid md:grid-cols-2 gap-6">
@@ -214,7 +258,13 @@
           <div class="space-y-2 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <span id="teaStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">等待中</span>
-              <span class="text-sm text-slate-500">已加入 <b id="teaPlayerCount" class="text-slate-800">0</b> 人</span>
+              <span id="teaTimerBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-800 font-mono">⏱️ --:--</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                參加總人數：<b id="teaPlayerCount">0</b> 人
+              </span>
+              <span id="teaFinishedBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                已完成：0 / 0 人
+              </span>
               <span id="teaSelectedBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">已勾選 0 題</span>
               <span id="bankSyncStatus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">☁️ 題庫同步中...</span>
             </div>
@@ -237,6 +287,10 @@
               <label class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-300">
                 總分
                 <input id="teaTotalScore" type="number" min="1" value="100" class="w-16 px-1.5 py-0.5 text-center border border-slate-300 rounded bg-white outline-none focus:ring-1 focus:ring-teal-500" />
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 text-rose-800" title="留空或 0 代表不限時間">
+                限時(分)
+                <input id="teaTimeLimit" type="number" min="0" placeholder="不限" class="w-14 px-1.5 py-0.5 text-center border border-rose-300 rounded bg-white outline-none focus:ring-1 focus:ring-rose-500 text-slate-800" />
               </label>
               <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
                 <input id="teaShowFeedback" type="checkbox" checked onchange="updateRoomSettings()" /> 即時顯示對錯
@@ -273,17 +327,24 @@
         </div>
 
         <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-slate-800">學生作答進度與成績</h3>
-            <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-              📥 匯出成績 CSV
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-slate-800">學生作答進度與成績（共 <span id="teaTableTotalPlayers">0</span> 人）</h3>
+            <div class="flex items-center gap-2">
+              <button id="btnShowTop5" onclick="tryOpenTop5FromTeacher()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold shadow-sm transition cursor-not-allowed" title="須等全班完成或時間到結束測驗後，才能統計前 5 名">
+                🏆 顯示前 5 名頒獎
+              </button>
+              <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                📥 匯出成績 CSV
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500 text-xs">
-                  <th class="py-2 pr-3">座號姓名</th>
+                  <th class="py-2 pr-3">班級</th>
+                  <th class="py-2 px-3">座號</th>
+                  <th class="py-2 px-3">姓名</th>
                   <th class="py-2 px-3">進度</th>
                   <th class="py-2 px-3">答對題數</th>
                   <th class="py-2 px-3">分數</th>
@@ -291,7 +352,7 @@
                 </tr>
               </thead>
               <tbody id="teaStudentTable" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>
+                <tr><td colspan="7" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>
               </tbody>
             </table>
           </div>
@@ -413,6 +474,25 @@
     </section>
   </main>
 
+  <!-- ==================== 慶祝視窗：TOP 5 榮譽榜 + 花灑動畫 ==================== -->
+  <div id="top5Modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="pop-in bg-white rounded-3xl shadow-2xl border-2 border-amber-300 max-w-md w-full overflow-hidden">
+      <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-teal-500 px-6 py-6 text-center text-white relative">
+        <button onclick="closeTop5Modal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold transition">✕</button>
+        <div class="text-5xl mb-2">🎉🏆🎉</div>
+        <h2 class="text-2xl font-black tracking-wide drop-shadow-sm">測驗結束！TOP 5 榮譽榜</h2>
+        <p id="top5SubTitle" class="text-xs text-white/95 mt-1 font-bold">全班參加總人數：0 人</p>
+      </div>
+      <div class="p-6 space-y-3">
+        <div id="top5List" class="space-y-2.5"></div>
+        <div class="pt-3 flex gap-2">
+          <button onclick="fireConfetti()" class="flex-1 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition">🎊 再放一次花灑</button>
+          <button onclick="closeTop5Modal()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition">查看完整成績</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. Firebase 設定區
@@ -498,7 +578,7 @@
     ];
 
     // =========================================================================
-    // 3. 全域狀態與雲端題庫同步邏輯
+    // 3. 全域狀態、人數統計、倒數計時器與花灑頒獎視窗
     // =========================================================================
     let questions = loadLocalBank();
     let expandedBooks = {};
@@ -510,9 +590,175 @@
     let currentRoomData = null;
 
     let stuId = null;
-    let stuName = '';
+    let stuDisplayName = '';
     let stuLocalIndex = 0;
     let stuSubmittedCurrent = false;
+
+    let timerInterval = null;
+    let hasShownTop5ForCurrentRound = false;
+
+    function getCompletionStats(data) {
+      const players = Object.values((data && data.players) || {});
+      const totalPlayers = players.length;
+      const totalQs = ((data && data.questions) || []).length;
+      const finishedPlayers = players.filter(p => {
+        const answeredCount = p.answers ? Object.keys(p.answers).length : 0;
+        return totalQs > 0 && answeredCount >= totalQs;
+      }).length;
+      const allFinished = totalPlayers > 0 && finishedPlayers === totalPlayers;
+      return { totalPlayers, finishedPlayers, totalQs, allFinished };
+    }
+
+    function fireConfetti() {
+      if (typeof confetti !== 'function') return;
+      const duration = 2600;
+      const end = Date.now() + duration;
+      const colors = ['#f59e0b', '#14b8a6', '#f43f5e', '#3b82f6', '#a855f7'];
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 65,
+          origin: { x: 0, y: 0.7 },
+          colors
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 65,
+          origin: { x: 1, y: 0.7 },
+          colors
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    function tryOpenTop5FromTeacher() {
+      if (!currentRoomData || currentRoomData.status !== 'ended') {
+        alert('須等全班同學皆作答完畢或時間到（測驗結束）後，系統才會統計並顯示前 5 名！');
+        return;
+      }
+      openTop5Modal(currentRoomData, true);
+    }
+
+    function openTop5Modal(data, force = false) {
+      if (!data || data.status !== 'ended') return;
+      if (!force && hasShownTop5ForCurrentRound) return;
+      hasShownTop5ForCurrentRound = true;
+
+      const stats = getCompletionStats(data);
+      const subEl = document.getElementById('top5SubTitle');
+      if (subEl) {
+        subEl.textContent = `參加測驗總人數：${stats.totalPlayers} 人（已完成：${stats.finishedPlayers} 人）`;
+      }
+
+      const listEl = document.getElementById('top5List');
+      const maxScore = data.totalScore || 100;
+      const top5 = Object.values(data.players || {})
+        .sort((a, b) => (b.score || 0) - (a.score || 0))
+        .slice(0, 5);
+
+      if (top5.length === 0) {
+        listEl.innerHTML = '<div class="py-6 text-center text-slate-400 text-sm">目前尚無學生作答紀錄</div>';
+      } else {
+        const medals = ['🥇', '🥈', '🥉', '4', '5'];
+        const cardStyles = [
+          'bg-amber-50 border-amber-300 text-amber-900',
+          'bg-slate-50 border-slate-300 text-slate-800',
+          'bg-orange-50 border-orange-200 text-orange-900',
+          'bg-white border-slate-200 text-slate-800',
+          'bg-white border-slate-200 text-slate-800'
+        ];
+        listEl.innerHTML = top5.map((p, i) => `
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-2 ${cardStyles[i] || cardStyles[4]} shadow-sm">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center font-black ${i < 3 ? 'text-2xl' : 'text-sm text-slate-600'}">
+                ${medals[i]}
+              </span>
+              <div>
+                <div class="font-bold text-base leading-tight">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] opacity-70">答對 ${p.correctCount || 0} 題</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="font-black text-xl text-teal-700">${p.score || 0}</span>
+              <span class="text-xs font-bold text-slate-500"> / ${maxScore}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('top5Modal').classList.remove('hidden');
+      fireConfetti();
+    }
+
+    function closeTop5Modal() {
+      document.getElementById('top5Modal').classList.add('hidden');
+    }
+
+    function stopTimerDisplay() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      ['teaTimerBadge', 'stuTimerBadge', 'stuWaitTimerBox'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function startTimerDisplay(data, isTeacher) {
+      if (timerInterval) clearInterval(timerInterval);
+      const badgeId = isTeacher ? 'teaTimerBadge' : 'stuTimerBadge';
+      const el = document.getElementById(badgeId);
+      const waitBox = document.getElementById('stuWaitTimerBox');
+      const waitSpan = document.getElementById('stuWaitTimer');
+
+      if (!data || data.status !== 'playing' || !data.endTime) {
+        if (el) el.classList.add('hidden');
+        if (waitBox) waitBox.classList.add('hidden');
+        return;
+      }
+
+      if (el) el.classList.remove('hidden');
+      if (!isTeacher && waitBox) waitBox.classList.remove('hidden');
+
+      const updateTick = () => {
+        const remainingMs = data.endTime - Date.now();
+        if (remainingMs <= 0) {
+          if (el) {
+            el.textContent = '⏱️ 00:00';
+            el.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white font-mono animate-pulse';
+          }
+          if (waitSpan) waitSpan.textContent = '00:00';
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (isTeacher && currentRoomRef && currentRoomData && currentRoomData.status === 'playing') {
+            currentRoomRef.update({ status: 'ended' });
+          }
+          return;
+        }
+
+        const totalSec = Math.ceil(remainingMs / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        const formatted = `${mins}:${secs}`;
+
+        if (el) {
+          el.textContent = `⏱️ ${formatted}`;
+          if (totalSec <= 60) {
+            el.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-700 border border-rose-300 font-mono animate-pulse';
+          } else {
+            el.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-200 text-slate-800 font-mono';
+          }
+        }
+        if (waitSpan) waitSpan.textContent = formatted;
+      };
+
+      updateTick();
+      timerInterval = setInterval(updateTick, 500);
+    }
 
     function normalizeQuestion(q) {
       if (q.unit) return q;
@@ -533,7 +779,6 @@
       }
     }
 
-    // 同時存到本機快取（防空間爆滿）與 Firebase 雲端資料庫
     function saveBank(syncToCloud = true) {
       try {
         localStorage.setItem('sl_quiz_bank_v2', JSON.stringify(questions));
@@ -558,7 +803,6 @@
       }
     }
 
-    // 初始化 Firebase 雲端題庫監聽（跨電腦自動同步）
     function initCloudBankSync() {
       if (!bankCloudRef || isBankListenerAttached) return;
       isBankListenerAttached = true;
@@ -577,7 +821,6 @@
             renderBank();
           }
         } else {
-          // 雲端尚無資料時，將本機現有題庫（含舊資料或範例題）自動上傳至雲端
           saveBank(true);
         }
       }, (err) => {
@@ -604,7 +847,6 @@
       return copy;
     }
 
-    // 取得本次測驗題目並自動為每題生成 5 個選項（從勾選檔案的檔名中選出）
     function getQuestionsForQuiz() {
       let pool = [];
       if (selectedQuestionIds.size > 0) {
@@ -654,6 +896,11 @@
     function getConfiguredTotalScore() {
       const val = parseFloat(document.getElementById('teaTotalScore').value);
       return (!isNaN(val) && val > 0) ? val : 100;
+    }
+
+    function getConfiguredTimeLimitMinutes() {
+      const val = parseFloat(document.getElementById('teaTimeLimit').value);
+      return (!isNaN(val) && val > 0) ? val : 0;
     }
 
     function normalizeAnswer(str) {
@@ -722,13 +969,15 @@
     // 4. 畫面切換
     // =========================================================================
     function switchView(viewId) {
-      ['home', 'student-join', 'student-lobby', 'student-quiz', 'student-result', 'teacher'].forEach(id => {
+      ['home', 'student-join', 'student-lobby', 'student-quiz', 'student-waiting-end', 'student-result', 'teacher'].forEach(id => {
         document.getElementById('view-' + id).classList.toggle('hidden', id !== viewId);
       });
       document.getElementById('homeBtn').classList.toggle('hidden', viewId === 'home');
     }
 
     function goHome() {
+      stopTimerDisplay();
+      closeTop5Modal();
       if (currentRoomRef) currentRoomRef.off();
       currentRoomRef = null;
       currentRoomCode = null;
@@ -760,6 +1009,9 @@
         alert('Firebase 資料庫尚未連線，請先確認 databaseURL 與資料庫狀態！');
         return;
       }
+      stopTimerDisplay();
+      closeTop5Modal();
+      hasShownTop5ForCurrentRound = false;
       if (currentRoomRef) currentRoomRef.off();
       const code = String(Math.floor(1000 + Math.random() * 9000));
       currentRoomCode = code;
@@ -772,6 +1024,8 @@
         quizType: document.getElementById('teaQuizTypeSelect').value,
         showFeedback: document.getElementById('teaShowFeedback').checked,
         totalScore: getConfiguredTotalScore(),
+        timeLimitMinutes: getConfiguredTimeLimitMinutes(),
+        endTime: null,
         currentIndex: 0,
         questions: getQuestionsForQuiz(),
         createdAt: Date.now()
@@ -785,6 +1039,20 @@
         if (!data) return;
         currentRoomData = data;
         renderTeacherUI(data);
+        startTimerDisplay(data, true);
+
+        if (data.status === 'waiting' || data.status === 'playing') {
+          hasShownTop5ForCurrentRound = false;
+        }
+
+        if (data.status === 'playing') {
+          const stats = getCompletionStats(data);
+          if (stats.allFinished) {
+            currentRoomRef.update({ status: 'ended' });
+          }
+        } else if (data.status === 'ended') {
+          openTop5Modal(data);
+        }
       });
     }
 
@@ -801,11 +1069,18 @@
       const quizQs = getQuestionsForQuiz();
       if (quizQs.length === 0) return alert('目前沒有可出的題目，請先新增、匯入或勾選題目！');
       const totalScore = getConfiguredTotalScore();
+      const mins = getConfiguredTimeLimitMinutes();
+      const endTime = mins > 0 ? Date.now() + mins * 60 * 1000 : null;
+      hasShownTop5ForCurrentRound = false;
+      closeTop5Modal();
+
       currentRoomRef.update({
         status: 'playing',
         currentIndex: 0,
         questions: quizQs,
         totalScore: totalScore,
+        timeLimitMinutes: mins,
+        endTime: endTime,
         quizType: document.getElementById('teaQuizTypeSelect').value,
         mode: document.getElementById('teaModeSelect').value,
         showFeedback: document.getElementById('teaShowFeedback').checked
@@ -827,17 +1102,23 @@
 
     function teacherResetRoom() {
       if (!confirm('確定要清空學生紀錄並重置為等待狀態嗎？')) return;
+      stopTimerDisplay();
+      closeTop5Modal();
+      hasShownTop5ForCurrentRound = false;
       currentRoomRef.update({
         status: 'waiting',
         currentIndex: 0,
+        endTime: null,
         players: null,
         totalScore: getConfiguredTotalScore(),
+        timeLimitMinutes: getConfiguredTimeLimitMinutes(),
         quizType: document.getElementById('teaQuizTypeSelect').value,
         questions: getQuestionsForQuiz()
       });
     }
 
     function renderTeacherUI(data) {
+      const stats = getCompletionStats(data);
       const statusMap = { waiting: '等待中', playing: '測驗進行中', ended: '已結束' };
       const statusBadge = document.getElementById('teaStatusBadge');
       statusBadge.textContent = statusMap[data.status] || data.status;
@@ -850,6 +1131,19 @@
       document.getElementById('btnStartQuiz').classList.toggle('hidden', data.status === 'playing');
       document.getElementById('btnNextQ').classList.toggle('hidden', !(data.status === 'playing' && data.mode === 'sync'));
       document.getElementById('btnEndQuiz').classList.toggle('hidden', data.status !== 'playing');
+
+      document.getElementById('teaPlayerCount').textContent = stats.totalPlayers;
+      document.getElementById('teaTableTotalPlayers').textContent = stats.totalPlayers;
+      document.getElementById('teaFinishedBadge').textContent = `已完成：${stats.finishedPlayers} / ${stats.totalPlayers} 人`;
+
+      const top5Btn = document.getElementById('btnShowTop5');
+      if (data.status === 'ended') {
+        top5Btn.className = 'px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold shadow-sm transition cursor-pointer';
+        top5Btn.textContent = '🏆 顯示前 5 名頒獎';
+      } else {
+        top5Btn.className = 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold shadow-sm transition cursor-not-allowed';
+        top5Btn.textContent = '🏆 等待全班完成...';
+      }
 
       const qs = data.questions || [];
       const maxScore = data.totalScore || 100;
@@ -875,10 +1169,9 @@
       }
 
       const players = Object.values(data.players || {});
-      document.getElementById('teaPlayerCount').textContent = players.length;
       const tbody = document.getElementById('teaStudentTable');
       if (players.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>';
         return;
       }
 
@@ -887,7 +1180,9 @@
         const answeredCount = p.answers ? Object.keys(p.answers).length : 0;
         const done = answeredCount >= qs.length || data.status === 'ended';
         return `<tr class="hover:bg-slate-50">
-          <td class="py-2.5 pr-3 font-bold text-slate-800">${escapeHtml(p.name)}</td>
+          <td class="py-2.5 pr-3 text-slate-600">${escapeHtml(p.className || '-')}</td>
+          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(p.seatNo || '-')}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(p.studentName || p.name || '-')}</td>
           <td class="py-2.5 px-3 text-slate-600">${answeredCount} / ${qs.length}</td>
           <td class="py-2.5 px-3 text-teal-700 font-bold">${p.correctCount || 0}</td>
           <td class="py-2.5 px-3 font-black text-slate-800">${p.score || 0}</td>
@@ -903,13 +1198,13 @@
     function exportCSV() {
       if (!currentRoomData || !currentRoomData.players) return alert('目前還沒有學生成績可以匯出！');
       const qs = currentRoomData.questions || [];
-      const headers = ['座號姓名', `總分(滿分${currentRoomData.totalScore || 100})`, '答對題數', ...qs.map((q, i) => `第${i + 1}題[${q.book || ''}-${q.unit || ''}](${(q.answers || [])[0] || ''})`)];
+      const headers = ['班級', '座號', '姓名', `總分(滿分${currentRoomData.totalScore || 100})`, '答對題數', ...qs.map((q, i) => `第${i + 1}題[${q.book || ''}-${q.unit || ''}](${(q.answers || [])[0] || ''})`)];
       const rows = Object.values(currentRoomData.players).map(p => {
         const ansCells = qs.map((_, i) => {
           const rec = p.answers && p.answers[i];
           return rec ? `${rec.input}(${rec.isCorrect ? '對' : '錯'})` : '未作答';
         });
-        return [p.name, p.score || 0, p.correctCount || 0, ...ansCells];
+        return [p.className || '', p.seatNo || '', p.studentName || p.name || '', p.score || 0, p.correctCount || 0, ...ansCells];
       });
       const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -920,12 +1215,15 @@
     }
 
     // =========================================================================
-    // 6. 學生端邏輯（同時支援填空打字 & 5 選 1 選擇題）
+    // 6. 學生端邏輯（讀取班級、座號、姓名 3 欄）
     // =========================================================================
     function joinRoom(e) {
       e.preventDefault();
       const code = document.getElementById('joinCode').value.trim();
-      const name = document.getElementById('joinName').value.trim();
+      const className = document.getElementById('joinClass').value.trim();
+      const seatNo = document.getElementById('joinSeat').value.trim();
+      const studentName = document.getElementById('joinName').value.trim();
+      const fullName = `${className} ${seatNo} ${studentName}`;
       const errEl = document.getElementById('joinError');
       errEl.classList.add('hidden');
 
@@ -942,12 +1240,15 @@
           return;
         }
         currentRoomCode = code;
-        stuName = name;
+        stuDisplayName = fullName;
         stuId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
         currentRoomRef = db.ref('rooms/' + code);
 
         currentRoomRef.child('players/' + stuId).set({
-          name: stuName,
+          className,
+          seatNo,
+          studentName,
+          name: fullName,
           score: 0,
           correctCount: 0,
           joinedAt: Date.now()
@@ -957,6 +1258,7 @@
         });
 
         stuLocalIndex = 0;
+        hasShownTop5ForCurrentRound = false;
         listenRoomAsStudent();
       }).catch(err => {
         errEl.textContent = '連線查詢失敗：' + err.message;
@@ -971,11 +1273,16 @@
         if (!data) return;
         currentRoomData = data;
         const qs = data.questions || [];
+        const stats = getCompletionStats(data);
+
+        startTimerDisplay(data, false);
 
         if (data.status === 'waiting') {
+          hasShownTop5ForCurrentRound = false;
+          closeTop5Modal();
           switchView('student-lobby');
           document.getElementById('lobbyRoomCode').textContent = currentRoomCode;
-          document.getElementById('lobbyStudentName').textContent = stuName;
+          document.getElementById('lobbyStudentName').textContent = stuDisplayName;
           const players = Object.values(data.players || {});
           document.getElementById('lobbyCount').textContent = players.length + ' 人';
           document.getElementById('lobbyPlayers').innerHTML = players.map(p =>
@@ -984,7 +1291,8 @@
         } else if (data.status === 'playing') {
           const idx = data.mode === 'sync' ? data.currentIndex : stuLocalIndex;
           if (data.mode === 'self' && idx >= qs.length) {
-            renderStudentResult(data);
+            document.getElementById('stuWaitFinishCount').textContent = `${stats.finishedPlayers} / ${stats.totalPlayers} 人`;
+            switchView('student-waiting-end');
             return;
           }
           if (data.mode === 'sync' && idx !== lastSyncIndex) {
@@ -996,7 +1304,9 @@
           }
           switchView('student-quiz');
         } else if (data.status === 'ended') {
+          stopTimerDisplay();
           renderStudentResult(data);
+          openTop5Modal(data);
         }
       });
     }
@@ -1142,7 +1452,14 @@
           stuSubmittedCurrent = false;
           stuLocalIndex++;
           if (stuLocalIndex >= qs.length) {
-            renderStudentResult(currentRoomData);
+            if (currentRoomData.status === 'ended') {
+              renderStudentResult(currentRoomData);
+              openTop5Modal(currentRoomData);
+            } else {
+              const stats = getCompletionStats(currentRoomData);
+              document.getElementById('stuWaitFinishCount').textContent = `${stats.finishedPlayers} / ${stats.totalPlayers} 人`;
+              switchView('student-waiting-end');
+            }
           } else {
             renderStudentQuestion(currentRoomData, stuLocalIndex);
           }
@@ -1153,9 +1470,11 @@
     function renderStudentResult(data) {
       switchView('student-result');
       const qs = data.questions || [];
+      const stats = getCompletionStats(data);
       const maxScore = data.totalScore || 100;
-      const me = (data.players && data.players[stuId]) || { name: stuName, score: 0, correctCount: 0, answers: {} };
+      const me = (data.players && data.players[stuId]) || { name: stuDisplayName, score: 0, correctCount: 0, answers: {} };
       document.getElementById('resName').textContent = me.name;
+      document.getElementById('resTotalPlayers').textContent = stats.totalPlayers;
       document.getElementById('resScore').textContent = me.score || 0;
       document.getElementById('resMaxScore').textContent = maxScore;
       document.getElementById('resCorrect').textContent = me.correctCount || 0;
