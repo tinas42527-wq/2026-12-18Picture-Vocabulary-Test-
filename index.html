@@ -29,7 +29,7 @@
         <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-sm group-hover:bg-teal-700 transition">🤟</span>
         <div>
           <h1 class="font-bold text-lg text-slate-800 leading-tight">手語辭彙全班同步線上測驗</h1>
-          <p class="text-xs text-slate-500">冊數與單元 · 勾選隨機抽題 · 填空／5選1選擇題</p>
+          <p class="text-xs text-slate-500">雲端同步題庫 · 勾選隨機抽題 · 填空／5選1選擇題</p>
         </div>
       </button>
 
@@ -65,7 +65,7 @@
         <button onclick="enterTeacher()" class="bg-white rounded-2xl p-8 border-2 border-transparent hover:border-amber-500 shadow-sm hover:shadow-md transition text-left group">
           <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-105 transition">🧑‍🏫</div>
           <h3 class="text-xl font-bold text-slate-800 mb-2">我是老師</h3>
-          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片、勾選題目隨機出題並匯出全班成績 CSV。</p>
+          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片（跨電腦自動同步題庫）、勾選隨機出題並匯出成績 CSV。</p>
           <span class="inline-flex items-center gap-1 mt-5 text-amber-600 font-bold text-sm">進入主控台 →</span>
         </button>
       </div>
@@ -216,6 +216,7 @@
               <span id="teaStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">等待中</span>
               <span class="text-sm text-slate-500">已加入 <b id="teaPlayerCount" class="text-slate-800">0</b> 人</span>
               <span id="teaSelectedBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">已勾選 0 題</span>
+              <span id="bankSyncStatus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">☁️ 題庫同步中...</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="teaQuizTypeSelect" onchange="updateRoomSettings()" class="text-xs font-bold border border-indigo-300 text-indigo-900 rounded-lg px-2.5 py-1.5 bg-indigo-50">
@@ -256,7 +257,7 @@
       <!-- 教師分頁切換 -->
       <div class="flex gap-2 border-b border-slate-200">
         <button onclick="switchTeacherTab('monitor')" id="tabBtn-monitor" class="px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700">📡 即時監考看板</button>
-        <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（勾選 / 冊數 / ZIP）</button>
+        <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（雲端同步 / 勾選 / ZIP）</button>
       </div>
 
       <!-- 分頁一：即時監考 -->
@@ -307,7 +308,7 @@
             <p class="text-xs text-teal-800/80 leading-relaxed mb-3">
               • 含一層資料夾（如 <code class="bg-white/80 px-1 rounded">第1單元/你好.jpg</code>）：歸入下方「目標冊數」<br />
               • 含兩層資料夾（如 <code class="bg-white/80 px-1 rounded">第一冊/第1單元/你好.jpg</code>）：自動辨識冊數與單元<br />
-              • 自動跳過「同冊、同單元、同答案」的重複題目
+              • 已啟用輕量壓縮（寬 480px / 品質 60%），匯入後會自動雲端同步至所有電腦
             </p>
             <div class="space-y-2.5">
               <div>
@@ -350,7 +351,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">手語圖片（上傳自動壓縮，或貼上網址）</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">手語圖片（上傳自動輕量壓縮，或貼上網址）</label>
                 <input type="file" id="qImageFile" accept="image/*" onchange="handleImageUpload(event)"
                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-bold hover:file:bg-teal-100" />
                 <input type="text" id="qImageUrl" placeholder="或貼上圖片網址 https://..." oninput="previewUrlImage()"
@@ -428,13 +429,19 @@
 
     let db = null;
     let isFirebaseReady = false;
+    let bankCloudRef = null;
+    let isBankListenerAttached = false;
 
     try {
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
+      bankCloudRef = db.ref('bank');
       db.ref('.info/connected').on('value', (snap) => {
         isFirebaseReady = snap.val() === true;
         updateConnBadge(isFirebaseReady);
+        if (isFirebaseReady && !isBankListenerAttached) {
+          initCloudBankSync();
+        }
       });
     } catch (e) {
       console.error('Firebase 初始化失敗：', e);
@@ -452,6 +459,19 @@
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
         badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>等待資料庫連線';
         warn.classList.remove('hidden');
+      }
+    }
+
+    function updateBankSyncBadge(text, style = 'ok') {
+      const el = document.getElementById('bankSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      if (style === 'ok') {
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (style === 'syncing') {
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+      } else {
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
       }
     }
 
@@ -478,7 +498,7 @@
     ];
 
     // =========================================================================
-    // 3. 全域狀態與工具函式
+    // 3. 全域狀態與雲端題庫同步邏輯
     // =========================================================================
     let questions = loadLocalBank();
     let expandedBooks = {};
@@ -494,26 +514,76 @@
     let stuLocalIndex = 0;
     let stuSubmittedCurrent = false;
 
+    function normalizeQuestion(q) {
+      if (q.unit) return q;
+      const oldVal = q.book || '第1單元';
+      if (oldVal.includes('單元')) {
+        return { ...q, book: '第一冊', unit: oldVal };
+      }
+      return { ...q, book: oldVal, unit: '第1單元' };
+    }
+
     function loadLocalBank() {
       try {
         const raw = localStorage.getItem('sl_quiz_bank_v2');
         if (!raw) return [...DEFAULT_QUESTIONS];
-        const list = JSON.parse(raw);
-        return list.map(q => {
-          if (q.unit) return q;
-          const oldVal = q.book || '第1單元';
-          if (oldVal.includes('單元')) {
-            return { ...q, book: '第一冊', unit: oldVal };
-          }
-          return { ...q, book: oldVal, unit: '第1單元' };
-        });
+        return JSON.parse(raw).map(normalizeQuestion);
       } catch {
         return [...DEFAULT_QUESTIONS];
       }
     }
 
-    function saveLocalBank() {
-      localStorage.setItem('sl_quiz_bank_v2', JSON.stringify(questions));
+    // 同時存到本機快取（防空間爆滿）與 Firebase 雲端資料庫
+    function saveBank(syncToCloud = true) {
+      try {
+        localStorage.setItem('sl_quiz_bank_v2', JSON.stringify(questions));
+      } catch (err) {
+        console.warn('本機 localStorage 快取已滿（不影響雲端同步）：', err);
+      }
+
+      if (syncToCloud && bankCloudRef && isFirebaseReady) {
+        updateBankSyncBadge('☁️ 正在同步至雲端...', 'syncing');
+        const payload = {};
+        questions.forEach(q => {
+          payload[q.id] = q;
+        });
+        bankCloudRef.set(payload)
+          .then(() => {
+            updateBankSyncBadge(`☁️ 雲端已同步（${questions.length} 題）`, 'ok');
+          })
+          .catch(err => {
+            console.error('雲端題庫同步失敗：', err);
+            updateBankSyncBadge('⚠️ 雲端同步失敗', 'warn');
+          });
+      }
+    }
+
+    // 初始化 Firebase 雲端題庫監聽（跨電腦自動同步）
+    function initCloudBankSync() {
+      if (!bankCloudRef || isBankListenerAttached) return;
+      isBankListenerAttached = true;
+      updateBankSyncBadge('☁️ 正在載入雲端題庫...', 'syncing');
+
+      bankCloudRef.on('value', (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          const list = Object.values(val).map(normalizeQuestion);
+          questions = list;
+          try {
+            localStorage.setItem('sl_quiz_bank_v2', JSON.stringify(questions));
+          } catch {}
+          updateBankSyncBadge(`☁️ 雲端已同步（${questions.length} 題）`, 'ok');
+          if (!document.getElementById('view-teacher').classList.contains('hidden')) {
+            renderBank();
+          }
+        } else {
+          // 雲端尚無資料時，將本機現有題庫（含舊資料或範例題）自動上傳至雲端
+          saveBank(true);
+        }
+      }, (err) => {
+        console.error('監聽雲端題庫失敗：', err);
+        updateBankSyncBadge('⚠️ 無法讀取雲端題庫', 'warn');
+      });
     }
 
     function getUniqueBooks() {
@@ -552,9 +622,7 @@
         }
       }
 
-      // 選項池：優先使用勾選範圍內的檔名（第 1 個答案）
       const poolNames = [...new Set(pool.map(q => (q.answers || [])[0]).filter(Boolean))];
-      // 若勾選範圍不足 5 個不同詞彙，則以整個題庫作為備援補充池
       const backupNames = [...new Set(questions.map(q => (q.answers || [])[0]).filter(Boolean))];
 
       const shuffled = shuffleArray(pool);
@@ -998,7 +1066,6 @@
       const q = qs[idx];
       const isCorrect = (q.answers || []).some(a => normalizeAnswer(a) === normalizeAnswer(selectedOpt));
 
-      // 停用所有選項按鈕並顯示顏色提示
       document.querySelectorAll('.stu-choice-btn').forEach(b => {
         b.disabled = true;
         b.classList.remove('hover:border-teal-500', 'hover:bg-teal-50/50');
@@ -1119,19 +1186,19 @@
     }
 
     // =========================================================================
-    // 7. 題庫管理：ZIP 批次匯入（自動辨識冊數與單元 + 自動跳過重複）
+    // 7. 題庫管理：ZIP 批次匯入（輕量壓縮 maxW = 480 / quality = 0.6）
     // =========================================================================
     function compressDataUrl(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxW = 640;
+          const maxW = 480;
           const scale = img.width > maxW ? maxW / img.width : 1;
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.75));
+          resolve(canvas.toDataURL('image/jpeg', 0.6));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -1208,11 +1275,11 @@
           statusEl.textContent = `⏳ 處理中：新增 ${importedCount} 題，跳過重複 ${skippedCount} 題...`;
         }
 
-        saveLocalBank();
+        saveBank(true);
         renderBank();
         statusEl.textContent = skippedCount > 0
-          ? `✅ 完成！新增 ${importedCount} 題，已自動跳過 ${skippedCount} 題重複`
-          : `✅ 成功匯入 ${importedCount} 題！`;
+          ? `✅ 完成！新增 ${importedCount} 題並同步至雲端，已自動跳過 ${skippedCount} 題重複`
+          : `✅ 成功匯入 ${importedCount} 題並同步至雲端！`;
         e.target.value = '';
       } catch (err) {
         console.error(err);
@@ -1244,12 +1311,12 @@
     }
 
     function deleteBook(book) {
-      if (!confirm(`確定要刪除「${book}」底下的所有單元與題目嗎？`)) return;
+      if (!confirm(`確定要刪除「${book}」底下的所有單元與題目嗎？（將同步從雲端刪除）`)) return;
       questions.forEach(q => {
         if ((q.book || '第一冊') === book) selectedQuestionIds.delete(q.id);
       });
       questions = questions.filter(q => (q.book || '第一冊') !== book);
-      saveLocalBank();
+      saveBank(true);
       renderBank();
     }
 
@@ -1301,7 +1368,7 @@
         questions.push({ id: 'q_' + Date.now(), book, unit, image: pendingImageData, answers, hint });
       }
       expandedBooks[book] = true;
-      saveLocalBank();
+      saveBank(true);
       resetQuestionForm();
       renderBank();
     }
@@ -1321,10 +1388,10 @@
     }
 
     function deleteQuestion(id) {
-      if (!confirm('確定刪除此題？')) return;
+      if (!confirm('確定刪除此題？（將同步從雲端刪除）')) return;
       selectedQuestionIds.delete(id);
       questions = questions.filter(q => q.id !== id);
-      saveLocalBank();
+      saveBank(true);
       renderBank();
     }
 
@@ -1490,9 +1557,9 @@
                 added++;
               }
             });
-            saveLocalBank();
+            saveBank(true);
             expandAllBooks();
-            alert(`匯入完成！新增 ${added} 題，略過重複 ${skipped} 題。`);
+            alert(`匯入完成並同步至雲端！新增 ${added} 題，略過重複 ${skipped} 題。`);
           }
         } catch {
           alert('JSON 格式錯誤，無法匯入。');
@@ -1502,11 +1569,11 @@
     }
 
     function restoreDefaultBank() {
-      if (!confirm('確定要還原為預設 5 題範例題庫嗎？')) return;
+      if (!confirm('確定要還原為預設 5 題範例題庫嗎？（將同步覆蓋雲端題庫）')) return;
       questions = [...DEFAULT_QUESTIONS];
       selectedQuestionIds.clear();
       expandedBooks = { '第一冊': true };
-      saveLocalBank();
+      saveBank(true);
       renderBank();
     }
 
