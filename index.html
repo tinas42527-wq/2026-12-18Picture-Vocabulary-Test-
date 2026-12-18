@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手語辭彙全班同步線上測驗</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase v9 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <!-- JSZip：支援瀏覽器端直接解壓縮 ZIP 批次匯入圖片 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body { font-family: 'Noto Sans TC', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-amber-50/60 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-amber-200/70 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group">
+        <span class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-sm group-hover:bg-teal-700 transition">🤟</span>
+        <div>
+          <h1 class="font-bold text-lg text-slate-800 leading-tight">手語辭彙全班同步線上測驗</h1>
+          <p class="text-xs text-slate-500">冊數與單元 · 勾選隨機抽題 · 填空／5選1選擇題</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <span id="connStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>連線檢查中...
+        </span>
+        <button id="homeBtn" onclick="goHome()" class="hidden text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition">
+          返回首頁
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 首頁角色選擇 ==================== -->
+    <section id="view-home" class="fade-in py-8 max-w-3xl mx-auto">
+      <div class="text-center mb-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-3">雲端同步教室</span>
+        <h2 class="text-3xl font-black text-slate-800 mb-3">請選擇您的身分進入測驗</h2>
+        <p class="text-slate-600">老師建立房間並設定題型（填空／5選1選擇題）、題數與總分後，全班同學輸入 4 位數代碼即可同步連線作答。</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <button onclick="switchView('student-join')" class="bg-white rounded-2xl p-8 border-2 border-transparent hover:border-teal-500 shadow-sm hover:shadow-md transition text-left group">
+          <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-105 transition">🎓</div>
+          <h3 class="text-xl font-bold text-slate-800 mb-2">我是學生</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">輸入老師提供的 4 位數測驗代碼與座號姓名，進入等待大廳並開始作答。</p>
+          <span class="inline-flex items-center gap-1 mt-5 text-teal-600 font-bold text-sm">加入測驗 →</span>
+        </button>
+
+        <button onclick="enterTeacher()" class="bg-white rounded-2xl p-8 border-2 border-transparent hover:border-amber-500 shadow-sm hover:shadow-md transition text-left group">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-105 transition">🧑‍🏫</div>
+          <h3 class="text-xl font-bold text-slate-800 mb-2">我是老師</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片、勾選題目隨機出題並匯出全班成績 CSV。</p>
+          <span class="inline-flex items-center gap-1 mt-5 text-amber-600 font-bold text-sm">進入主控台 →</span>
+        </button>
+      </div>
+
+      <div id="firebaseWarning" class="hidden mt-8 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm">
+        <p class="font-bold mb-1">⚠️ 尚未偵測到有效的 Realtime Database 連線</p>
+        <p>請確認程式碼中的 <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">databaseURL</code> 已填入您建立的 Firebase 資料庫網址，並已開啟「測試模式」。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 學生：加入房間 ==================== -->
+    <section id="view-student-join" class="hidden fade-in max-w-md mx-auto py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-7">
+        <h2 class="text-2xl font-bold text-slate-800 mb-1">加入手語測驗</h2>
+        <p class="text-sm text-slate-500 mb-6">請輸入老師公告的 4 位數代碼與個人資料。</p>
+
+        <form onsubmit="joinRoom(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">測驗代碼（4 位數字）</label>
+            <input id="joinCode" type="text" maxlength="4" pattern="\d{4}" required placeholder="例如：1234"
+              class="w-full px-4 py-3 text-center text-2xl tracking-[0.5em] font-black rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">座號與姓名</label>
+            <input id="joinName" type="text" required placeholder="例如：05 王小明"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
+          </div>
+          <p id="joinError" class="hidden text-sm text-rose-600 font-medium"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-sm transition">
+            進入等待大廳
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 學生：等待大廳 ==================== -->
+    <section id="view-student-lobby" class="hidden fade-in max-w-xl mx-auto py-10 text-center">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 text-teal-700 font-bold text-sm mb-4">
+          房間代碼：<span id="lobbyRoomCode" class="tracking-widest text-lg">----</span>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">哈囉，<span id="lobbyStudentName"></span>！</h2>
+        <p class="text-slate-500 mb-6">您已成功連線，請等待老師按下「開始測驗」。</p>
+
+        <div class="bg-slate-50 rounded-xl p-4 mb-6 text-left">
+          <div class="flex justify-between text-xs font-bold text-slate-500 mb-2">
+            <span>已加入同學</span>
+            <span id="lobbyCount">0 人</span>
+          </div>
+          <div id="lobbyPlayers" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 text-teal-600 text-sm font-medium animate-pulse">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>等待老師開始...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 學生：作答介面 ==================== -->
+    <section id="view-student-quiz" class="hidden fade-in max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-700">第 <span id="stuQIndex">1</span> / <span id="stuQTotal">4</span> 題</span>
+            <span id="stuBookBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800"></span>
+          </div>
+          <span id="stuModeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">自主作答</span>
+          <span class="font-bold text-teal-700">目前得分：<span id="stuScore">0</span></span>
+        </div>
+        <div class="h-1.5 bg-slate-100">
+          <div id="stuProgressBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-6">
+          <div class="aspect-[4/3] bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden mb-5">
+            <img id="stuQImage" src="" alt="手語題目圖片" class="max-h-full max-w-full object-contain" />
+          </div>
+
+          <div id="stuHintBox" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+            💡 提示：<span id="stuHintText"></span>
+          </div>
+
+          <!-- 填空打字作答區 -->
+          <form id="stuTextForm" onsubmit="submitStudentAnswer(event)" class="space-y-3">
+            <label class="block text-sm font-bold text-slate-700">請寫出這個手語代表的意思：</label>
+            <div class="flex gap-2">
+              <input id="stuAnswerInput" type="text" autocomplete="off" placeholder="輸入答案後按 Enter 或點擊送出"
+                class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-base" />
+              <button id="stuSubmitBtn" type="submit" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-sm transition whitespace-nowrap">
+                送出答案
+              </button>
+            </div>
+          </form>
+
+          <!-- 選擇題（5選1）作答區 -->
+          <div id="stuChoiceContainer" class="hidden space-y-3">
+            <div class="text-sm font-bold text-slate-700">請選出這個手語代表的意思（5 選 1）：</div>
+            <div id="stuChoiceButtons" class="grid sm:grid-cols-1 gap-2.5"></div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between">
+            <button type="button" onclick="toggleHint()" id="stuHintBtn" class="text-xs text-amber-700 hover:underline font-medium">顯示提示</button>
+            <span id="stuWaitingNext" class="hidden text-sm font-bold text-slate-500">已送出，等待老師切換下一題...</span>
+          </div>
+
+          <div id="stuFeedback" class="hidden mt-4 p-4 rounded-xl text-sm font-bold"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 學生：結算與排行榜 ==================== -->
+    <section id="view-student-result" class="hidden fade-in max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+        <div class="text-5xl mb-3">🎉</div>
+        <h2 class="text-2xl font-black text-slate-800 mb-1">測驗結束！</h2>
+        <p class="text-slate-500 mb-5"><span id="resName"></span>，您的最終成績如下</p>
+        <div class="inline-flex items-baseline gap-1 px-8 py-4 rounded-2xl bg-teal-50 text-teal-800">
+          <span id="resScore" class="text-5xl font-black">0</span>
+          <span class="text-xl font-bold">/ <span id="resMaxScore">100</span> 分</span>
+        </div>
+        <p class="mt-3 text-sm text-slate-600">答對 <span id="resCorrect" class="font-bold text-teal-700">0</span> / <span id="resTotal">0</span> 題</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-lg text-slate-800 mb-4">🏆 班級即時排行榜</h3>
+          <div id="resLeaderboard" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="font-bold text-lg text-slate-800 mb-4">📋 作答回顧</h3>
+          <div id="resReview" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 教師主控台 ==================== -->
+    <section id="view-teacher" class="hidden fade-in space-y-6">
+      <!-- 房間控制列 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-start gap-4 flex-1 min-w-[280px]">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 text-center shrink-0">
+            <div class="text-[11px] font-bold text-amber-700">測驗代碼</div>
+            <div id="teaRoomCode" class="text-3xl font-black tracking-[0.2em] text-amber-900">----</div>
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="teaStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">等待中</span>
+              <span class="text-sm text-slate-500">已加入 <b id="teaPlayerCount" class="text-slate-800">0</b> 人</span>
+              <span id="teaSelectedBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">已勾選 0 題</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="teaQuizTypeSelect" onchange="updateRoomSettings()" class="text-xs font-bold border border-indigo-300 text-indigo-900 rounded-lg px-2.5 py-1.5 bg-indigo-50">
+                <option value="choice">題型：選擇題（5 選 1）</option>
+                <option value="text">題型：填空打字</option>
+              </select>
+              <select id="teaQuizBookSelect" class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50">
+                <option value="ALL">未勾選時範圍：全部題目</option>
+              </select>
+              <select id="teaModeSelect" onchange="updateRoomSettings()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="self">自主作答（各自寫完）</option>
+                <option value="sync">同步控題（老師換題）</option>
+              </select>
+              <label class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-300">
+                出題數
+                <input id="teaQuestionCount" type="number" min="1" placeholder="全出" class="w-14 px-1.5 py-0.5 text-center border border-slate-300 rounded bg-white outline-none focus:ring-1 focus:ring-teal-500" />
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-300">
+                總分
+                <input id="teaTotalScore" type="number" min="1" value="100" class="w-16 px-1.5 py-0.5 text-center border border-slate-300 rounded bg-white outline-none focus:ring-1 focus:ring-teal-500" />
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                <input id="teaShowFeedback" type="checkbox" checked onchange="updateRoomSettings()" /> 即時顯示對錯
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="createNewRoom()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold transition">🔄 換新代碼</button>
+          <button id="btnStartQuiz" onclick="teacherStartQuiz()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">▶ 開始測驗</button>
+          <button id="btnNextQ" onclick="teacherNextQuestion()" class="hidden px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">下一題 ⏭</button>
+          <button id="btnEndQuiz" onclick="teacherEndQuiz()" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">⏹ 結束測驗</button>
+          <button onclick="teacherResetRoom()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">重置房間</button>
+        </div>
+      </div>
+
+      <!-- 教師分頁切換 -->
+      <div class="flex gap-2 border-b border-slate-200">
+        <button onclick="switchTeacherTab('monitor')" id="tabBtn-monitor" class="px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700">📡 即時監考看板</button>
+        <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（勾選 / 冊數 / ZIP）</button>
+      </div>
+
+      <!-- 分頁一：即時監考 -->
+      <div id="tab-monitor" class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="font-bold text-slate-800 mb-3">目前測驗資訊</h3>
+          <div id="teaCurrentQInfo" class="text-sm text-slate-500 mb-2">尚未開始</div>
+          <div class="aspect-[4/3] bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden">
+            <img id="teaCurrentQImg" src="" alt="" class="hidden max-h-full max-w-full object-contain" />
+            <span id="teaCurrentQPlaceholder" class="text-slate-400 text-sm">按下「開始測驗」後顯示</span>
+          </div>
+          <div id="teaCurrentQAns" class="hidden mt-3 p-2.5 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold"></div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">學生作答進度與成績</h3>
+            <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              📥 匯出成績 CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="py-2 pr-3">座號姓名</th>
+                  <th class="py-2 px-3">進度</th>
+                  <th class="py-2 px-3">答對題數</th>
+                  <th class="py-2 px-3">分數</th>
+                  <th class="py-2 pl-3">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="teaStudentTable" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁二：題庫管理 -->
+      <div id="tab-bank" class="hidden grid lg:grid-cols-3 gap-6">
+        <!-- 左側欄：ZIP 批次匯入 + 單題新增/編輯 -->
+        <div class="space-y-6">
+          <!-- ZIP 批次匯入卡片 -->
+          <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl shadow-sm border border-teal-200 p-5">
+            <h3 class="font-bold text-teal-900 mb-1 flex items-center gap-1.5">📦 ZIP 壓縮檔批次匯入</h3>
+            <p class="text-xs text-teal-800/80 leading-relaxed mb-3">
+              • 含一層資料夾（如 <code class="bg-white/80 px-1 rounded">第1單元/你好.jpg</code>）：歸入下方「目標冊數」<br />
+              • 含兩層資料夾（如 <code class="bg-white/80 px-1 rounded">第一冊/第1單元/你好.jpg</code>）：自動辨識冊數與單元<br />
+              • 自動跳過「同冊、同單元、同答案」的重複題目
+            </p>
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-xs font-bold text-teal-900 mb-1">目標冊數（無第一層冊數資料夾時套用）</label>
+                <input id="zipDefaultBook" type="text" list="bookSuggestions" value="第一冊" placeholder="例如：第一冊"
+                  class="w-full px-3 py-1.5 text-sm rounded-lg border border-teal-300 bg-white outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-teal-900 mb-1">預設單元（無單元資料夾時套用）</label>
+                <input id="zipDefaultUnit" type="text" list="unitSuggestions" value="第1單元" placeholder="例如：第1單元"
+                  class="w-full px-3 py-1.5 text-sm rounded-lg border border-teal-300 bg-white outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <label class="block w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold text-center cursor-pointer shadow-sm transition">
+                選擇 .zip 壓縮檔並匯入
+                <input type="file" id="zipFileInput" accept=".zip" onchange="handleZipImport(event)" class="hidden" />
+              </label>
+              <p id="zipStatus" class="hidden text-xs font-bold text-teal-800 text-center"></p>
+            </div>
+          </div>
+
+          <!-- 單題新增 / 編輯表單 -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+            <h3 id="formTitle" class="font-bold text-slate-800 mb-4">新增單一題目</h3>
+            <form onsubmit="saveQuestion(event)" class="space-y-3.5">
+              <input type="hidden" id="editQId" />
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">所屬冊數</label>
+                  <input type="text" id="qBook" list="bookSuggestions" required value="第一冊" placeholder="第一冊"
+                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+                  <datalist id="bookSuggestions"></datalist>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">所屬單元</label>
+                  <input type="text" id="qUnit" list="unitSuggestions" required value="第1單元" placeholder="第1單元"
+                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+                  <datalist id="unitSuggestions"></datalist>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">手語圖片（上傳自動壓縮，或貼上網址）</label>
+                <input type="file" id="qImageFile" accept="image/*" onchange="handleImageUpload(event)"
+                  class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-bold hover:file:bg-teal-100" />
+                <input type="text" id="qImageUrl" placeholder="或貼上圖片網址 https://..." oninput="previewUrlImage()"
+                  class="mt-2 w-full px-3 py-2 text-xs rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+                <div class="mt-2 aspect-[4/3] bg-slate-50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
+                  <img id="qPreviewImg" src="" class="hidden max-h-full max-w-full object-contain" />
+                  <span id="qPreviewPlaceholder" class="text-xs text-slate-400">圖片預覽區</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">標準答案（多個答案請用逗號分隔）</label>
+                <input type="text" id="qAnswers" required placeholder="例如：謝謝, 感謝"
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">提示文字（選填）</label>
+                <input type="text" id="qHint" placeholder="例如：打招呼用語、禮貌用語"
+                  class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition">儲存題目</button>
+                <button type="button" onclick="resetQuestionForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold hover:bg-slate-50">取消</button>
+              </div>
+            </form>
+
+            <hr class="my-5 border-slate-200" />
+            <div class="flex gap-2">
+              <button onclick="exportBankJSON()" class="flex-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">匯出 JSON</button>
+              <label class="flex-1 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-center cursor-pointer">
+                匯入 JSON
+                <input type="file" accept=".json" onchange="importBankJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：可收合「冊數 → 單元」階層題庫（含勾選隨機出題） -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <h3 class="font-bold text-slate-800 text-sm">題庫總數：<span id="bankTotalCount" class="text-teal-700">0</span> 題</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">已勾選出題：<span id="selectedCount">0</span> 題</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="selectAllQuestions()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700">全選</button>
+              <button onclick="clearAllSelections()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">取消全選</button>
+              <button onclick="expandAllBooks()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">全部展開</button>
+              <button onclick="collapseAllBooks()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">全部收合</button>
+              <button onclick="restoreDefaultBank()" class="text-xs text-slate-500 hover:text-teal-600 underline ml-1">還原範例題</button>
+            </div>
+          </div>
+
+          <div id="booksAccordion" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. Firebase 設定區
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD441zgNqCpXVyzIBWkGktcRbyEdAPuKeg",
+      authDomain: "sign-language-quiz.firebaseapp.com",
+      databaseURL: "https://sign-language-quiz-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "sign-language-quiz",
+      storageBucket: "sign-language-quiz.firebasestorage.app",
+      messagingSenderId: "599054840597",
+      appId: "1:599054840597:web:7fed1263fecb51836f2f1c"
+    };
+
+    let db = null;
+    let isFirebaseReady = false;
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      db.ref('.info/connected').on('value', (snap) => {
+        isFirebaseReady = snap.val() === true;
+        updateConnBadge(isFirebaseReady);
+      });
+    } catch (e) {
+      console.error('Firebase 初始化失敗：', e);
+      updateConnBadge(false);
+    }
+
+    function updateConnBadge(ok) {
+      const badge = document.getElementById('connStatus');
+      const warn = document.getElementById('firebaseWarning');
+      if (ok) {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>雲端已連線';
+        warn.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>等待資料庫連線';
+        warn.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 2. 預設範例題庫（冊數 → 單元，共 5 題方便測試 5 選 1）
+    // =========================================================================
+    function makeSvgCard(title, gesture, color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+        <rect width="480" height="360" rx="24" fill="${color}"/>
+        <circle cx="240" cy="145" r="78" fill="#ffffff" fill-opacity="0.9"/>
+        <text x="240" y="168" font-size="76" text-anchor="middle">${gesture}</text>
+        <text x="240" y="275" font-size="22" font-weight="bold" fill="#1e293b" text-anchor="middle" font-family="sans-serif">${title}</text>
+        <text x="240" y="308" font-size="14" fill="#475569" text-anchor="middle" font-family="sans-serif">（預設示意圖，請使用 ZIP 匯入真實手語照片）</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_QUESTIONS = [
+      { id: 'q1', book: '第一冊', unit: '第1單元', image: makeSvgCard('動作：雙手在胸前點頭致意', '🤝', '#e0f2fe'), answers: ['你好', '您好'], hint: '見面打招呼用語' },
+      { id: 'q2', book: '第一冊', unit: '第1單元', image: makeSvgCard('動作：拇指微彎向外點兩下', '🙏', '#dcfce7'), answers: ['謝謝', '感謝'], hint: '表達感激的禮貌用語' },
+      { id: 'q3', book: '第一冊', unit: '第2單元', image: makeSvgCard('動作：掌心貼胸口輕畫圓圈', '🙇', '#fef3c7'), answers: ['對不起', '抱歉'], hint: '犯錯時說的禮貌用語' },
+      { id: 'q4', book: '第一冊', unit: '第2單元', image: makeSvgCard('動作：單手舉起左右揮動', '👋', '#f3e8ff'), answers: ['再見', '拜拜'], hint: '分別時的打招呼用語' },
+      { id: 'q5', book: '第一冊', unit: '第2單元', image: makeSvgCard('動作：食指伸出左右擺動', '🙌', '#ffe4e6'), answers: ['不客氣', '沒關係'], hint: '回應謝謝的用語' }
+    ];
+
+    // =========================================================================
+    // 3. 全域狀態與工具函式
+    // =========================================================================
+    let questions = loadLocalBank();
+    let expandedBooks = {};
+    let selectedUnitByBook = {};
+    let selectedQuestionIds = new Set();
+
+    let currentRoomCode = null;
+    let currentRoomRef = null;
+    let currentRoomData = null;
+
+    let stuId = null;
+    let stuName = '';
+    let stuLocalIndex = 0;
+    let stuSubmittedCurrent = false;
+
+    function loadLocalBank() {
+      try {
+        const raw = localStorage.getItem('sl_quiz_bank_v2');
+        if (!raw) return [...DEFAULT_QUESTIONS];
+        const list = JSON.parse(raw);
+        return list.map(q => {
+          if (q.unit) return q;
+          const oldVal = q.book || '第1單元';
+          if (oldVal.includes('單元')) {
+            return { ...q, book: '第一冊', unit: oldVal };
+          }
+          return { ...q, book: oldVal, unit: '第1單元' };
+        });
+      } catch {
+        return [...DEFAULT_QUESTIONS];
+      }
+    }
+
+    function saveLocalBank() {
+      localStorage.setItem('sl_quiz_bank_v2', JSON.stringify(questions));
+    }
+
+    function getUniqueBooks() {
+      return [...new Set(questions.map(q => q.book || '第一冊'))];
+    }
+
+    function getUniqueUnits(book) {
+      const list = book ? questions.filter(q => (q.book || '第一冊') === book) : questions;
+      return [...new Set(list.map(q => q.unit || '第1單元'))].sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 取得本次測驗題目並自動為每題生成 5 個選項（從勾選檔案的檔名中選出）
+    function getQuestionsForQuiz() {
+      let pool = [];
+      if (selectedQuestionIds.size > 0) {
+        pool = questions.filter(q => selectedQuestionIds.has(q.id));
+      } else {
+        const val = document.getElementById('teaQuizBookSelect').value;
+        if (val === 'ALL') {
+          pool = [...questions];
+        } else if (val.startsWith('BOOK::')) {
+          const b = val.replace('BOOK::', '');
+          pool = questions.filter(q => (q.book || '第一冊') === b);
+        } else if (val.startsWith('UNIT::')) {
+          const [, b, u] = val.split('::');
+          pool = questions.filter(q => (q.book || '第一冊') === b && (q.unit || '第1單元') === u);
+        }
+      }
+
+      // 選項池：優先使用勾選範圍內的檔名（第 1 個答案）
+      const poolNames = [...new Set(pool.map(q => (q.answers || [])[0]).filter(Boolean))];
+      // 若勾選範圍不足 5 個不同詞彙，則以整個題庫作為備援補充池
+      const backupNames = [...new Set(questions.map(q => (q.answers || [])[0]).filter(Boolean))];
+
+      const shuffled = shuffleArray(pool);
+      const countInput = parseInt(document.getElementById('teaQuestionCount').value, 10);
+      const picked = (!isNaN(countInput) && countInput > 0 && countInput < shuffled.length)
+        ? shuffled.slice(0, countInput)
+        : shuffled;
+
+      return picked.map(q => {
+        const correctLabel = (q.answers || [])[0] || '';
+        const distractorsPool = poolNames.filter(name => normalizeAnswer(name) !== normalizeAnswer(correctLabel));
+        let distractors = shuffleArray(distractorsPool).slice(0, 4);
+
+        if (distractors.length < 4) {
+          const extra = shuffleArray(
+            backupNames.filter(name =>
+              normalizeAnswer(name) !== normalizeAnswer(correctLabel) &&
+              !distractors.some(d => normalizeAnswer(d) === normalizeAnswer(name))
+            )
+          ).slice(0, 4 - distractors.length);
+          distractors = [...distractors, ...extra];
+        }
+
+        const options = shuffleArray([correctLabel, ...distractors].filter(Boolean));
+        return { ...q, options };
+      });
+    }
+
+    function getConfiguredTotalScore() {
+      const val = parseFloat(document.getElementById('teaTotalScore').value);
+      return (!isNaN(val) && val > 0) ? val : 100;
+    }
+
+    function normalizeAnswer(str) {
+      return (str || '').trim().toLowerCase()
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\s+/g, '');
+    }
+
+    function isDuplicateQuestion(book, unit, answers, excludeId = null) {
+      const targetBook = normalizeAnswer(book);
+      const targetUnit = normalizeAnswer(unit);
+      const targetKey = answers.map(normalizeAnswer).sort().join('|');
+
+      return questions.some(q => {
+        if (excludeId && q.id === excludeId) return false;
+        const qBook = normalizeAnswer(q.book || '第一冊');
+        const qUnit = normalizeAnswer(q.unit || '第1單元');
+        const qKey = (q.answers || []).map(normalizeAnswer).sort().join('|');
+        return qBook === targetBook && qUnit === targetUnit && qKey === targetKey;
+      });
+    }
+
+    // 勾選控制
+    function toggleSelectQuestion(id) {
+      if (selectedQuestionIds.has(id)) {
+        selectedQuestionIds.delete(id);
+      } else {
+        selectedQuestionIds.add(id);
+      }
+      updateSelectionBadges();
+    }
+
+    function toggleSelectBook(book) {
+      const bQs = questions.filter(q => (q.book || '第一冊') === book);
+      const allSelected = bQs.length > 0 && bQs.every(q => selectedQuestionIds.has(q.id));
+      bQs.forEach(q => allSelected ? selectedQuestionIds.delete(q.id) : selectedQuestionIds.add(q.id));
+      renderBank();
+    }
+
+    function toggleSelectUnit(book, unit) {
+      const uQs = questions.filter(q => (q.book || '第一冊') === book && (q.unit || '第1單元') === unit);
+      const allSelected = uQs.length > 0 && uQs.every(q => selectedQuestionIds.has(q.id));
+      uQs.forEach(q => allSelected ? selectedQuestionIds.delete(q.id) : selectedQuestionIds.add(q.id));
+      renderBank();
+    }
+
+    function selectAllQuestions() {
+      questions.forEach(q => selectedQuestionIds.add(q.id));
+      renderBank();
+    }
+
+    function clearAllSelections() {
+      selectedQuestionIds.clear();
+      renderBank();
+    }
+
+    function updateSelectionBadges() {
+      const cnt = selectedQuestionIds.size;
+      const el1 = document.getElementById('selectedCount');
+      const el2 = document.getElementById('teaSelectedBadge');
+      if (el1) el1.textContent = cnt;
+      if (el2) el2.textContent = cnt > 0 ? `已勾選 ${cnt} 題（隨機抽題）` : '未勾選（依右側範圍抽題）';
+    }
+
+    // =========================================================================
+    // 4. 畫面切換
+    // =========================================================================
+    function switchView(viewId) {
+      ['home', 'student-join', 'student-lobby', 'student-quiz', 'student-result', 'teacher'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== viewId);
+      });
+      document.getElementById('homeBtn').classList.toggle('hidden', viewId === 'home');
+    }
+
+    function goHome() {
+      if (currentRoomRef) currentRoomRef.off();
+      currentRoomRef = null;
+      currentRoomCode = null;
+      switchView('home');
+    }
+
+    // =========================================================================
+    // 5. 教師主控台邏輯
+    // =========================================================================
+    function enterTeacher() {
+      switchView('teacher');
+      renderBank();
+      if (!currentRoomCode) createNewRoom();
+    }
+
+    function switchTeacherTab(tab) {
+      document.getElementById('tab-monitor').classList.toggle('hidden', tab !== 'monitor');
+      document.getElementById('tab-bank').classList.toggle('hidden', tab !== 'bank');
+      document.getElementById('tabBtn-monitor').className = tab === 'monitor'
+        ? 'px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700'
+        : 'px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+      document.getElementById('tabBtn-bank').className = tab === 'bank'
+        ? 'px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700'
+        : 'px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+    }
+
+    function createNewRoom() {
+      if (!db) {
+        alert('Firebase 資料庫尚未連線，請先確認 databaseURL 與資料庫狀態！');
+        return;
+      }
+      if (currentRoomRef) currentRoomRef.off();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      currentRoomCode = code;
+      document.getElementById('teaRoomCode').textContent = code;
+
+      currentRoomRef = db.ref('rooms/' + code);
+      currentRoomRef.set({
+        status: 'waiting',
+        mode: document.getElementById('teaModeSelect').value,
+        quizType: document.getElementById('teaQuizTypeSelect').value,
+        showFeedback: document.getElementById('teaShowFeedback').checked,
+        totalScore: getConfiguredTotalScore(),
+        currentIndex: 0,
+        questions: getQuestionsForQuiz(),
+        createdAt: Date.now()
+      }).catch(err => alert('建立房間失敗：' + err.message));
+      listenRoomAsTeacher();
+    }
+
+    function listenRoomAsTeacher() {
+      currentRoomRef.on('value', (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        currentRoomData = data;
+        renderTeacherUI(data);
+      });
+    }
+
+    function updateRoomSettings() {
+      if (!currentRoomRef) return;
+      currentRoomRef.update({
+        mode: document.getElementById('teaModeSelect').value,
+        quizType: document.getElementById('teaQuizTypeSelect').value,
+        showFeedback: document.getElementById('teaShowFeedback').checked
+      });
+    }
+
+    function teacherStartQuiz() {
+      const quizQs = getQuestionsForQuiz();
+      if (quizQs.length === 0) return alert('目前沒有可出的題目，請先新增、匯入或勾選題目！');
+      const totalScore = getConfiguredTotalScore();
+      currentRoomRef.update({
+        status: 'playing',
+        currentIndex: 0,
+        questions: quizQs,
+        totalScore: totalScore,
+        quizType: document.getElementById('teaQuizTypeSelect').value,
+        mode: document.getElementById('teaModeSelect').value,
+        showFeedback: document.getElementById('teaShowFeedback').checked
+      });
+    }
+
+    function teacherNextQuestion() {
+      const qs = currentRoomData.questions || [];
+      if (currentRoomData.currentIndex + 1 < qs.length) {
+        currentRoomRef.update({ currentIndex: currentRoomData.currentIndex + 1 });
+      } else {
+        teacherEndQuiz();
+      }
+    }
+
+    function teacherEndQuiz() {
+      currentRoomRef.update({ status: 'ended' });
+    }
+
+    function teacherResetRoom() {
+      if (!confirm('確定要清空學生紀錄並重置為等待狀態嗎？')) return;
+      currentRoomRef.update({
+        status: 'waiting',
+        currentIndex: 0,
+        players: null,
+        totalScore: getConfiguredTotalScore(),
+        quizType: document.getElementById('teaQuizTypeSelect').value,
+        questions: getQuestionsForQuiz()
+      });
+    }
+
+    function renderTeacherUI(data) {
+      const statusMap = { waiting: '等待中', playing: '測驗進行中', ended: '已結束' };
+      const statusBadge = document.getElementById('teaStatusBadge');
+      statusBadge.textContent = statusMap[data.status] || data.status;
+      statusBadge.className = data.status === 'playing'
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+        : data.status === 'ended'
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+
+      document.getElementById('btnStartQuiz').classList.toggle('hidden', data.status === 'playing');
+      document.getElementById('btnNextQ').classList.toggle('hidden', !(data.status === 'playing' && data.mode === 'sync'));
+      document.getElementById('btnEndQuiz').classList.toggle('hidden', data.status !== 'playing');
+
+      const qs = data.questions || [];
+      const maxScore = data.totalScore || 100;
+      const typeLabel = data.quizType === 'choice' ? '選擇題(5選1)' : '填空打字';
+      const curImg = document.getElementById('teaCurrentQImg');
+      const curPh = document.getElementById('teaCurrentQPlaceholder');
+      const curInfo = document.getElementById('teaCurrentQInfo');
+      const curAns = document.getElementById('teaCurrentQAns');
+
+      if (data.status === 'playing' && qs[data.currentIndex]) {
+        const q = qs[data.currentIndex];
+        curInfo.textContent = `[${typeLabel} · ${q.book || ''}·${q.unit || ''}] 第 ${data.currentIndex + 1} / ${qs.length} 題（總分 ${maxScore} 分）`;
+        curImg.src = q.image;
+        curImg.classList.remove('hidden');
+        curPh.classList.add('hidden');
+        curAns.textContent = '標準答案：' + (q.answers || []).join('、');
+        curAns.classList.remove('hidden');
+      } else {
+        curInfo.textContent = data.status === 'ended' ? `測驗已結束（總分 ${maxScore} 分）` : `等待開始（${typeLabel} · 共 ${qs.length} 題 / 總分 ${maxScore} 分）`;
+        curImg.classList.add('hidden');
+        curPh.classList.remove('hidden');
+        curAns.classList.add('hidden');
+      }
+
+      const players = Object.values(data.players || {});
+      document.getElementById('teaPlayerCount').textContent = players.length;
+      const tbody = document.getElementById('teaStudentTable');
+      if (players.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">等待學生輸入代碼加入...</td></tr>';
+        return;
+      }
+
+      players.sort((a, b) => (b.score || 0) - (a.score || 0));
+      tbody.innerHTML = players.map(p => {
+        const answeredCount = p.answers ? Object.keys(p.answers).length : 0;
+        const done = answeredCount >= qs.length || data.status === 'ended';
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 pr-3 font-bold text-slate-800">${escapeHtml(p.name)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${answeredCount} / ${qs.length}</td>
+          <td class="py-2.5 px-3 text-teal-700 font-bold">${p.correctCount || 0}</td>
+          <td class="py-2.5 px-3 font-black text-slate-800">${p.score || 0}</td>
+          <td class="py-2.5 pl-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${done ? '已完成' : '作答中'}
+            </span>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      if (!currentRoomData || !currentRoomData.players) return alert('目前還沒有學生成績可以匯出！');
+      const qs = currentRoomData.questions || [];
+      const headers = ['座號姓名', `總分(滿分${currentRoomData.totalScore || 100})`, '答對題數', ...qs.map((q, i) => `第${i + 1}題[${q.book || ''}-${q.unit || ''}](${(q.answers || [])[0] || ''})`)];
+      const rows = Object.values(currentRoomData.players).map(p => {
+        const ansCells = qs.map((_, i) => {
+          const rec = p.answers && p.answers[i];
+          return rec ? `${rec.input}(${rec.isCorrect ? '對' : '錯'})` : '未作答';
+        });
+        return [p.name, p.score || 0, p.correctCount || 0, ...ansCells];
+      });
+      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `手語測驗成績_${currentRoomCode}.csv`;
+      a.click();
+    }
+
+    // =========================================================================
+    // 6. 學生端邏輯（同時支援填空打字 & 5 選 1 選擇題）
+    // =========================================================================
+    function joinRoom(e) {
+      e.preventDefault();
+      const code = document.getElementById('joinCode').value.trim();
+      const name = document.getElementById('joinName').value.trim();
+      const errEl = document.getElementById('joinError');
+      errEl.classList.add('hidden');
+
+      if (!db) {
+        errEl.textContent = '資料庫尚未連線，請確認 Firebase 設定。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      db.ref('rooms/' + code).once('value').then((snap) => {
+        if (!snap.exists()) {
+          errEl.textContent = '找不到這個測驗代碼，請向老師確認！';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        currentRoomCode = code;
+        stuName = name;
+        stuId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        currentRoomRef = db.ref('rooms/' + code);
+
+        currentRoomRef.child('players/' + stuId).set({
+          name: stuName,
+          score: 0,
+          correctCount: 0,
+          joinedAt: Date.now()
+        }).catch(err => {
+          errEl.textContent = '寫入失敗：' + err.message;
+          errEl.classList.remove('hidden');
+        });
+
+        stuLocalIndex = 0;
+        listenRoomAsStudent();
+      }).catch(err => {
+        errEl.textContent = '連線查詢失敗：' + err.message;
+        errEl.classList.remove('hidden');
+      });
+    }
+
+    function listenRoomAsStudent() {
+      let lastSyncIndex = -1;
+      currentRoomRef.on('value', (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        currentRoomData = data;
+        const qs = data.questions || [];
+
+        if (data.status === 'waiting') {
+          switchView('student-lobby');
+          document.getElementById('lobbyRoomCode').textContent = currentRoomCode;
+          document.getElementById('lobbyStudentName').textContent = stuName;
+          const players = Object.values(data.players || {});
+          document.getElementById('lobbyCount').textContent = players.length + ' 人';
+          document.getElementById('lobbyPlayers').innerHTML = players.map(p =>
+            `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">${escapeHtml(p.name)}</span>`
+          ).join('');
+        } else if (data.status === 'playing') {
+          const idx = data.mode === 'sync' ? data.currentIndex : stuLocalIndex;
+          if (data.mode === 'self' && idx >= qs.length) {
+            renderStudentResult(data);
+            return;
+          }
+          if (data.mode === 'sync' && idx !== lastSyncIndex) {
+            lastSyncIndex = idx;
+            stuSubmittedCurrent = false;
+            renderStudentQuestion(data, idx);
+          } else if (data.mode === 'self') {
+            renderStudentQuestion(data, idx);
+          }
+          switchView('student-quiz');
+        } else if (data.status === 'ended') {
+          renderStudentResult(data);
+        }
+      });
+    }
+
+    function renderStudentQuestion(data, idx) {
+      const qs = data.questions || [];
+      const q = qs[idx];
+      if (!q) return;
+
+      document.getElementById('stuQIndex').textContent = idx + 1;
+      document.getElementById('stuQTotal').textContent = qs.length;
+      document.getElementById('stuBookBadge').textContent = `${q.book || ''} · ${q.unit || ''}`;
+      document.getElementById('stuModeBadge').textContent = (data.quizType === 'choice' ? '選擇題 · ' : '填空題 · ') + (data.mode === 'sync' ? '同步' : '自主');
+      document.getElementById('stuProgressBar').style.width = `${((idx + 1) / qs.length) * 100}%`;
+      document.getElementById('stuQImage').src = q.image;
+
+      const me = (data.players && data.players[stuId]) || { score: 0 };
+      document.getElementById('stuScore').textContent = me.score || 0;
+
+      const hintBtn = document.getElementById('stuHintBtn');
+      const hintBox = document.getElementById('stuHintBox');
+      hintBox.classList.add('hidden');
+      if (q.hint) {
+        hintBtn.classList.remove('hidden');
+        document.getElementById('stuHintText').textContent = q.hint;
+      } else {
+        hintBtn.classList.add('hidden');
+      }
+
+      const isChoice = data.quizType === 'choice';
+      const textForm = document.getElementById('stuTextForm');
+      const choiceContainer = document.getElementById('stuChoiceContainer');
+      textForm.classList.toggle('hidden', isChoice);
+      choiceContainer.classList.toggle('hidden', !isChoice);
+
+      const already = me.answers && me.answers[idx];
+      if (!already && !stuSubmittedCurrent) {
+        document.getElementById('stuWaitingNext').classList.add('hidden');
+        document.getElementById('stuFeedback').classList.add('hidden');
+
+        if (isChoice) {
+          const letters = ['A', 'B', 'C', 'D', 'E'];
+          const options = q.options && q.options.length > 0 ? q.options : [((q.answers || [])[0] || '')];
+          document.getElementById('stuChoiceButtons').innerHTML = options.map((opt, i) => `
+            <button type="button" data-option="${escapeHtml(opt)}" onclick="submitChoiceAnswer(this, '${escapeHtml(opt).replace(/'/g, "\\'")}')"
+              class="stu-choice-btn w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 bg-white font-bold text-slate-800 flex items-center gap-3 transition shadow-sm">
+              <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">${letters[i] || (i + 1)}</span>
+              <span class="text-base">${escapeHtml(opt)}</span>
+            </button>
+          `).join('');
+        } else {
+          document.getElementById('stuAnswerInput').value = '';
+          document.getElementById('stuAnswerInput').disabled = false;
+          document.getElementById('stuSubmitBtn').disabled = false;
+        }
+      }
+    }
+
+    function toggleHint() {
+      document.getElementById('stuHintBox').classList.toggle('hidden');
+    }
+
+    function submitChoiceAnswer(btnEl, selectedOpt) {
+      if (!currentRoomData || stuSubmittedCurrent) return;
+      const qs = currentRoomData.questions || [];
+      const idx = currentRoomData.mode === 'sync' ? currentRoomData.currentIndex : stuLocalIndex;
+      const q = qs[idx];
+      const isCorrect = (q.answers || []).some(a => normalizeAnswer(a) === normalizeAnswer(selectedOpt));
+
+      // 停用所有選項按鈕並顯示顏色提示
+      document.querySelectorAll('.stu-choice-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:border-teal-500', 'hover:bg-teal-50/50');
+        const optText = b.getAttribute('data-option') || '';
+        const optIsCorrect = (q.answers || []).some(a => normalizeAnswer(a) === normalizeAnswer(optText));
+        if (currentRoomData.showFeedback) {
+          if (optIsCorrect) {
+            b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+          } else if (b === btnEl && !isCorrect) {
+            b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+          } else {
+            b.classList.add('opacity-50');
+          }
+        } else if (b === btnEl) {
+          b.classList.add('border-teal-500', 'bg-teal-50');
+        }
+      });
+
+      recordAndAdvanceStudentAnswer(selectedOpt, isCorrect, q);
+    }
+
+    function submitStudentAnswer(e) {
+      e.preventDefault();
+      if (!currentRoomData || stuSubmittedCurrent) return;
+      const inputEl = document.getElementById('stuAnswerInput');
+      const rawAns = inputEl.value.trim();
+      if (!rawAns) return;
+
+      const qs = currentRoomData.questions || [];
+      const idx = currentRoomData.mode === 'sync' ? currentRoomData.currentIndex : stuLocalIndex;
+      const q = qs[idx];
+      const isCorrect = (q.answers || []).some(a => normalizeAnswer(a) === normalizeAnswer(rawAns));
+
+      inputEl.disabled = true;
+      document.getElementById('stuSubmitBtn').disabled = true;
+      recordAndAdvanceStudentAnswer(rawAns, isCorrect, q);
+    }
+
+    function recordAndAdvanceStudentAnswer(rawAns, isCorrect, q) {
+      const qs = currentRoomData.questions || [];
+      const maxScore = currentRoomData.totalScore || 100;
+      const idx = currentRoomData.mode === 'sync' ? currentRoomData.currentIndex : stuLocalIndex;
+
+      stuSubmittedCurrent = true;
+
+      const pRef = currentRoomRef.child('players/' + stuId);
+      pRef.once('value').then((snap) => {
+        const p = snap.val() || { score: 0, correctCount: 0 };
+        const newCorrect = (p.correctCount || 0) + (isCorrect ? 1 : 0);
+        const newScore = qs.length > 0 ? Math.round((newCorrect / qs.length) * maxScore * 10) / 10 : 0;
+        pRef.update({
+          score: newScore,
+          correctCount: newCorrect,
+          [`answers/${idx}`]: { input: rawAns, isCorrect }
+        });
+      });
+
+      const fb = document.getElementById('stuFeedback');
+      if (currentRoomData.showFeedback) {
+        fb.classList.remove('hidden');
+        if (isCorrect) {
+          fb.className = 'mt-4 p-4 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          fb.textContent = '✅ 答對了！太棒了！';
+        } else {
+          fb.className = 'mt-4 p-4 rounded-xl text-sm font-bold bg-rose-50 text-rose-800 border border-rose-200';
+          fb.textContent = `❌ 再加油！參考答案：${(q.answers || []).join('、')}`;
+        }
+      }
+
+      if (currentRoomData.mode === 'sync') {
+        document.getElementById('stuWaitingNext').classList.remove('hidden');
+      } else {
+        setTimeout(() => {
+          stuSubmittedCurrent = false;
+          stuLocalIndex++;
+          if (stuLocalIndex >= qs.length) {
+            renderStudentResult(currentRoomData);
+          } else {
+            renderStudentQuestion(currentRoomData, stuLocalIndex);
+          }
+        }, currentRoomData.showFeedback ? 1100 : 300);
+      }
+    }
+
+    function renderStudentResult(data) {
+      switchView('student-result');
+      const qs = data.questions || [];
+      const maxScore = data.totalScore || 100;
+      const me = (data.players && data.players[stuId]) || { name: stuName, score: 0, correctCount: 0, answers: {} };
+      document.getElementById('resName').textContent = me.name;
+      document.getElementById('resScore').textContent = me.score || 0;
+      document.getElementById('resMaxScore').textContent = maxScore;
+      document.getElementById('resCorrect').textContent = me.correctCount || 0;
+      document.getElementById('resTotal').textContent = qs.length;
+
+      const players = Object.values(data.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById('resLeaderboard').innerHTML = players.map((p, i) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${p.name === me.name ? 'bg-teal-50 border border-teal-200' : 'bg-slate-50'}">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-white text-xs font-black flex items-center justify-center shadow-sm">${i + 1}</span>
+            <span class="font-bold text-sm text-slate-800">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-black text-teal-700">${p.score || 0} 分</span>
+        </div>
+      `).join('');
+
+      document.getElementById('resReview').innerHTML = qs.map((q, i) => {
+        const rec = me.answers && me.answers[i];
+        const ok = rec && rec.isCorrect;
+        return `<div class="p-3 rounded-xl border ${ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'} text-sm">
+          <div class="flex justify-between font-bold">
+            <span>第 ${i + 1} 題 [${escapeHtml(q.book || '')}·${escapeHtml(q.unit || '')}]：${(q.answers || []).join('、')}</span>
+            <span>${ok ? '✅' : '❌'}</span>
+          </div>
+          <div class="text-xs text-slate-600 mt-1">您的作答：${rec ? escapeHtml(rec.input) : '未作答'}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 題庫管理：ZIP 批次匯入（自動辨識冊數與單元 + 自動跳過重複）
+    // =========================================================================
+    function compressDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function handleZipImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('zipStatus');
+      const defaultBook = document.getElementById('zipDefaultBook').value.trim() || '第一冊';
+      const defaultUnit = document.getElementById('zipDefaultUnit').value.trim() || '第1單元';
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '⏳ 正在解壓縮並壓縮圖片...';
+
+      try {
+        const zip = await JSZip.loadAsync(file);
+        const imageEntries = [];
+
+        zip.forEach((relativePath, entry) => {
+          if (entry.dir) return;
+          if (relativePath.includes('__MACOSX') || relativePath.split('/').pop().startsWith('.')) return;
+          if (/\.(jpe?g|png|gif|webp|bmp)$/i.test(relativePath)) {
+            imageEntries.push({ relativePath, entry });
+          }
+        });
+
+        if (imageEntries.length === 0) {
+          statusEl.textContent = '❌ 壓縮檔內沒有找到圖片檔（jpg/png/webp/gif）';
+          return;
+        }
+
+        let importedCount = 0;
+        let skippedCount = 0;
+
+        for (const item of imageEntries) {
+          const parts = item.relativePath.split('/').filter(Boolean);
+          const fileName = parts.pop();
+          let bookName = defaultBook;
+          let unitName = defaultUnit;
+
+          if (parts.length >= 2) {
+            bookName = parts[parts.length - 2];
+            unitName = parts[parts.length - 1];
+          } else if (parts.length === 1) {
+            unitName = parts[0];
+          }
+
+          const baseName = fileName.replace(/\.[^/.]+$/, '').trim();
+          const answers = baseName.split(/[,，_]/).map(s => s.trim()).filter(Boolean);
+          if (answers.length === 0) continue;
+
+          if (isDuplicateQuestion(bookName, unitName, answers)) {
+            skippedCount++;
+            statusEl.textContent = `⏳ 處理中：新增 ${importedCount} 題，跳過重複 ${skippedCount} 題...`;
+            continue;
+          }
+
+          const base64 = await item.entry.async('base64');
+          const ext = fileName.split('.').pop().toLowerCase();
+          const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
+          const compressed = await compressDataUrl(`data:${mime};base64,${base64}`);
+
+          questions.push({
+            id: 'q_' + Date.now() + '_' + importedCount,
+            book: bookName,
+            unit: unitName,
+            image: compressed,
+            answers,
+            hint: ''
+          });
+          expandedBooks[bookName] = true;
+          importedCount++;
+          statusEl.textContent = `⏳ 處理中：新增 ${importedCount} 題，跳過重複 ${skippedCount} 題...`;
+        }
+
+        saveLocalBank();
+        renderBank();
+        statusEl.textContent = skippedCount > 0
+          ? `✅ 完成！新增 ${importedCount} 題，已自動跳過 ${skippedCount} 題重複`
+          : `✅ 成功匯入 ${importedCount} 題！`;
+        e.target.value = '';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '❌ 讀取 ZIP 失敗：' + err.message;
+      }
+    }
+
+    // =========================================================================
+    // 8. 冊數收合、勾選與題庫渲染
+    // =========================================================================
+    function toggleBook(book) {
+      expandedBooks[book] = !expandedBooks[book];
+      renderBank();
+    }
+
+    function expandAllBooks() {
+      getUniqueBooks().forEach(b => expandedBooks[b] = true);
+      renderBank();
+    }
+
+    function collapseAllBooks() {
+      getUniqueBooks().forEach(b => expandedBooks[b] = false);
+      renderBank();
+    }
+
+    function selectUnit(book, unit) {
+      selectedUnitByBook[book] = unit;
+      renderBank();
+    }
+
+    function deleteBook(book) {
+      if (!confirm(`確定要刪除「${book}」底下的所有單元與題目嗎？`)) return;
+      questions.forEach(q => {
+        if ((q.book || '第一冊') === book) selectedQuestionIds.delete(q.id);
+      });
+      questions = questions.filter(q => (q.book || '第一冊') !== book);
+      saveLocalBank();
+      renderBank();
+    }
+
+    let pendingImageData = '';
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        pendingImageData = await compressDataUrl(ev.target.result);
+        showPreview(pendingImageData);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewUrlImage() {
+      const url = document.getElementById('qImageUrl').value.trim();
+      if (url) {
+        pendingImageData = url;
+        showPreview(url);
+      }
+    }
+
+    function showPreview(src) {
+      const img = document.getElementById('qPreviewImg');
+      img.src = src;
+      img.classList.remove('hidden');
+      document.getElementById('qPreviewPlaceholder').classList.add('hidden');
+    }
+
+    function saveQuestion(e) {
+      e.preventDefault();
+      if (!pendingImageData) return alert('請先上傳手語圖片或貼上圖片網址！');
+      const editId = document.getElementById('editQId').value;
+      const book = document.getElementById('qBook').value.trim() || '第一冊';
+      const unit = document.getElementById('qUnit').value.trim() || '第1單元';
+      const answers = document.getElementById('qAnswers').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const hint = document.getElementById('qHint').value.trim();
+
+      if (isDuplicateQuestion(book, unit, answers, editId || null)) {
+        return alert(`「${book} - ${unit}」裡已經有相同答案（${answers.join('、')}）的題目囉！`);
+      }
+
+      if (editId) {
+        const idx = questions.findIndex(q => q.id === editId);
+        if (idx !== -1) questions[idx] = { id: editId, book, unit, image: pendingImageData, answers, hint };
+      } else {
+        questions.push({ id: 'q_' + Date.now(), book, unit, image: pendingImageData, answers, hint });
+      }
+      expandedBooks[book] = true;
+      saveLocalBank();
+      resetQuestionForm();
+      renderBank();
+    }
+
+    function editQuestion(id) {
+      const q = questions.find(item => item.id === id);
+      if (!q) return;
+      document.getElementById('editQId').value = q.id;
+      document.getElementById('qBook').value = q.book || '第一冊';
+      document.getElementById('qUnit').value = q.unit || '第1單元';
+      document.getElementById('qAnswers').value = (q.answers || []).join(', ');
+      document.getElementById('qHint').value = q.hint || '';
+      document.getElementById('formTitle').textContent = '編輯手語題目';
+      pendingImageData = q.image;
+      showPreview(q.image);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteQuestion(id) {
+      if (!confirm('確定刪除此題？')) return;
+      selectedQuestionIds.delete(id);
+      questions = questions.filter(q => q.id !== id);
+      saveLocalBank();
+      renderBank();
+    }
+
+    function resetQuestionForm() {
+      document.getElementById('editQId').value = '';
+      document.getElementById('qImageFile').value = '';
+      document.getElementById('qImageUrl').value = '';
+      document.getElementById('qAnswers').value = '';
+      document.getElementById('qHint').value = '';
+      document.getElementById('formTitle').textContent = '新增單一題目';
+      pendingImageData = '';
+      document.getElementById('qPreviewImg').classList.add('hidden');
+      document.getElementById('qPreviewPlaceholder').classList.remove('hidden');
+    }
+
+    function renderBank() {
+      const books = getUniqueBooks();
+      const allUnits = getUniqueUnits();
+
+      const validIds = new Set(questions.map(q => q.id));
+      selectedQuestionIds.forEach(id => { if (!validIds.has(id)) selectedQuestionIds.delete(id); });
+
+      document.getElementById('bookSuggestions').innerHTML = books.map(b => `<option value="${escapeHtml(b)}"></option>`).join('');
+      document.getElementById('unitSuggestions').innerHTML = allUnits.map(u => `<option value="${escapeHtml(u)}"></option>`).join('');
+      document.getElementById('bankTotalCount').textContent = questions.length;
+      updateSelectionBadges();
+
+      const quizSel = document.getElementById('teaQuizBookSelect');
+      const prevVal = quizSel.value;
+      let optsHtml = `<option value="ALL">未勾選時範圍：全部題目（${questions.length} 題）</option>`;
+      books.forEach(b => {
+        const bQs = questions.filter(q => (q.book || '第一冊') === b);
+        optsHtml += `<optgroup label="${escapeHtml(b)}">`;
+        optsHtml += `<option value="BOOK::${escapeHtml(b)}">${escapeHtml(b)}（整冊共 ${bQs.length} 題）</option>`;
+        getUniqueUnits(b).forEach(u => {
+          const uCnt = bQs.filter(q => (q.unit || '第1單元') === u).length;
+          optsHtml += `<option value="UNIT::${escapeHtml(b)}::${escapeHtml(u)}">└ ${escapeHtml(u)}（${uCnt} 題）</option>`;
+        });
+        optsHtml += `</optgroup>`;
+      });
+      quizSel.innerHTML = optsHtml;
+      if ([...quizSel.options].some(o => o.value === prevVal)) quizSel.value = prevVal;
+
+      const container = document.getElementById('booksAccordion');
+      if (books.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-sm">目前尚無題目，請使用左側 ZIP 批次匯入或新增單一題目。</div>';
+        return;
+      }
+
+      container.innerHTML = books.map(b => {
+        const isOpen = !!expandedBooks[b];
+        const bQs = questions.filter(q => (q.book || '第一冊') === b);
+        const units = getUniqueUnits(b);
+        const activeUnit = selectedUnitByBook[b] || 'ALL';
+        const shownQs = activeUnit === 'ALL' ? bQs : bQs.filter(q => (q.unit || '第1單元') === activeUnit);
+        const bookSelectedCount = bQs.filter(q => selectedQuestionIds.has(q.id)).length;
+        const bookAllSelected = bQs.length > 0 && bookSelectedCount === bQs.length;
+
+        const safeBookAttr = escapeHtml(b).replace(/'/g, "\\'");
+
+        return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-slate-100/80 transition"
+               onclick="toggleBook('${safeBookAttr}')">
+            <div class="flex items-center gap-2.5">
+              <span class="text-slate-500 text-sm font-black transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}">▶</span>
+              <span class="font-bold text-slate-800 text-base">📘 ${escapeHtml(b)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-bold">${units.length} 單元 · ${bQs.length} 題</span>
+              ${bookSelectedCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">已勾 ${bookSelectedCount}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="event.stopPropagation(); toggleSelectBook('${safeBookAttr}')"
+                class="text-xs font-bold px-2.5 py-1 rounded-lg border ${bookAllSelected ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-teal-700 border-teal-300 hover:bg-teal-50'}">
+                ${bookAllSelected ? '取消全選此冊' : '全選此冊'}
+              </button>
+              <button onclick="event.stopPropagation(); deleteBook('${safeBookAttr}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded hover:bg-rose-50">
+                刪除此冊
+              </button>
+            </div>
+          </div>
+
+          <div class="${isOpen ? 'block' : 'hidden'} p-5 border-t border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="selectUnit('${safeBookAttr}', 'ALL')"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activeUnit === 'ALL' ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                  全部單元 (${bQs.length})
+                </button>
+                ${units.map(u => {
+                  const cnt = bQs.filter(q => (q.unit || '第1單元') === u).length;
+                  const active = activeUnit === u;
+                  const safeUnitAttr = escapeHtml(u).replace(/'/g, "\\'");
+                  return `<button onclick="selectUnit('${safeBookAttr}', '${safeUnitAttr}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${active ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${escapeHtml(u)} (${cnt})
+                  </button>`;
+                }).join('')}
+              </div>
+              ${activeUnit !== 'ALL' ? `
+                <button onclick="toggleSelectUnit('${safeBookAttr}', '${escapeHtml(activeUnit).replace(/'/g, "\\'")}')"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100">
+                  勾選/取消此單元
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${shownQs.map((q, i) => {
+                const isChecked = selectedQuestionIds.has(q.id);
+                return `
+                <div class="border ${isChecked ? 'border-teal-500 ring-1 ring-teal-400' : 'border-slate-200'} rounded-xl overflow-hidden bg-slate-50/50 flex flex-col transition">
+                  <div class="aspect-[4/3] bg-white flex items-center justify-center overflow-hidden border-b border-slate-100 relative">
+                    <label class="absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/95 border border-slate-300 shadow-sm cursor-pointer">
+                      <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectQuestion('${q.id}'); renderBank();" class="w-4 h-4 accent-teal-600" />
+                      <span class="text-[11px] font-bold text-slate-700">出題</span>
+                    </label>
+                    <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-amber-100/95 text-amber-900 text-[11px] font-bold shadow-sm">${escapeHtml(q.unit || '第1單元')}</span>
+                    <img src="${q.image}" class="max-h-full max-w-full object-contain" />
+                  </div>
+                  <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-slate-400">第 ${i + 1} 題</div>
+                      <div class="font-bold text-slate-800 text-sm">${escapeHtml((q.answers || []).join('、'))}</div>
+                      ${q.hint ? `<div class="text-xs text-slate-500 mt-0.5">提示：${escapeHtml(q.hint)}</div>` : ''}
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-200/70">
+                      <button onclick="editQuestion('${q.id}')" class="flex-1 py-1 text-xs font-bold rounded-lg bg-white border border-slate-300 hover:bg-slate-50">編輯</button>
+                      <button onclick="deleteQuestion('${q.id}')" class="flex-1 py-1 text-xs font-bold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">刪除</button>
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function exportBankJSON() {
+      const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sign_language_bank.json';
+      a.click();
+    }
+
+    function importBankJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data)) {
+            let added = 0;
+            let skipped = 0;
+            data.forEach(item => {
+              const q = { ...item, book: item.book || '第一冊', unit: item.unit || '第1單元' };
+              if (isDuplicateQuestion(q.book, q.unit, q.answers || [])) {
+                skipped++;
+              } else {
+                questions.push(q);
+                added++;
+              }
+            });
+            saveLocalBank();
+            expandAllBooks();
+            alert(`匯入完成！新增 ${added} 題，略過重複 ${skipped} 題。`);
+          }
+        } catch {
+          alert('JSON 格式錯誤，無法匯入。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDefaultBank() {
+      if (!confirm('確定要還原為預設 5 題範例題庫嗎？')) return;
+      questions = [...DEFAULT_QUESTIONS];
+      selectedQuestionIds.clear();
+      expandedBooks = { '第一冊': true };
+      saveLocalBank();
+      renderBank();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
