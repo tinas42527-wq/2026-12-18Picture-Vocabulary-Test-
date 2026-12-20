@@ -893,7 +893,7 @@
         const options = shuffleArray([correctLabel, ...distractors].filter(Boolean));
         const imgOf = name => { const found = questions.find(x => normalizeAnswer((x.answers || [])[0]) === normalizeAnswer(name)); return found ? found.image : ''; };
         const optionImages = options.map(name => ({ label: name, image: imgOf(name) }));
-        return { ...q, options, optionImages, qtype: qi % 2 === 0 ? 'choice' : 'imgchoice' };
+        return { ...q, options, optionImages, qtype: qi < Math.ceil(picked.length / 2) ? 'choice' : 'imgchoice' };
       });
     }
 
