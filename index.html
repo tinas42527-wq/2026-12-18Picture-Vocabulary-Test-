@@ -272,6 +272,7 @@
               <select id="teaQuizTypeSelect" onchange="updateRoomSettings()" class="text-xs font-bold border border-indigo-300 text-indigo-900 rounded-lg px-2.5 py-1.5 bg-indigo-50">
                 <option value="choice">題型：選擇題（5 選 1）</option>
                 <option value="text">題型：填空打字</option>
+                <option value="imgchoice">題型：看中文選圖片（5 選 1）</option>
               </select>
               <select id="teaQuizBookSelect" class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50">
                 <option value="ALL">未勾選時範圍：全部題目</option>
@@ -889,7 +890,9 @@
         }
 
         const options = shuffleArray([correctLabel, ...distractors].filter(Boolean));
-        return { ...q, options };
+        const imgOf = name => { const found = questions.find(x => normalizeAnswer((x.answers || [])[0]) === normalizeAnswer(name)); return found ? found.image : ''; };
+        const optionImages = options.map(name => ({ label: name, image: imgOf(name) }));
+        return { ...q, options, optionImages };
       });
     }
 
@@ -1156,7 +1159,7 @@
 
       const qs = data.questions || [];
       const maxScore = data.totalScore || 100;
-      const typeLabel = data.quizType === 'choice' ? '選擇題(5選1)' : '填空打字';
+      const typeLabel = data.quizType === 'choice' ? '選擇題(5選1)' : data.quizType === 'imgchoice' ? '看中文選圖片(5選1)' : '填空打字';
       const curImg = document.getElementById('teaCurrentQImg');
       const curPh = document.getElementById('teaCurrentQPlaceholder');
       const curInfo = document.getElementById('teaCurrentQInfo');
@@ -1341,9 +1344,16 @@
       document.getElementById('stuQIndex').textContent = idx + 1;
       document.getElementById('stuQTotal').textContent = qs.length;
       document.getElementById('stuBookBadge').textContent = `${q.book || ''} · ${q.unit || ''}`;
-      document.getElementById('stuModeBadge').textContent = (data.quizType === 'choice' ? '選擇題 · ' : '填空題 · ') + (data.mode === 'sync' ? '同步' : '自主');
+      document.getElementById('stuModeBadge').textContent = (data.quizType === 'choice' ? '選擇題 · ' : data.quizType === 'imgchoice' ? '選圖片 · ' : '填空題 · ') + (data.mode === 'sync' ? '同步' : '自主');
       document.getElementById('stuProgressBar').style.width = `${((idx + 1) / qs.length) * 100}%`;
       document.getElementById('stuQImage').src = q.image;
+      document.getElementById('stuQImage').parentElement.style.display = data.quizType === 'imgchoice' ? 'none' : '';
+      let wordPrompt = document.getElementById('stuWordPrompt');
+      if (!wordPrompt) { wordPrompt = document.createElement('div'); wordPrompt.id = 'stuWordPrompt'; document.getElementById('stuQImage').parentElement.after(wordPrompt); }
+      if (data.quizType === 'imgchoice') {
+        wordPrompt.style.display = '';
+        wordPrompt.innerHTML = `<div style="text-align:center;padding:1.2rem 0 .4rem;"><div style="color:#64748b;font-size:.9rem;font-weight:700;">請選出這個詞彙的手語圖片（5 選 1）</div><div style="font-size:2.2rem;font-weight:900;margin-top:.4rem;">${escapeHtml((q.answers || [])[0] || '')}</div></div>`;
+      } else wordPrompt.style.display = 'none';
 
       const me = (data.players && data.players[stuId]) || { score: 0 };
       document.getElementById('stuScore').textContent = me.score || 0;
@@ -1358,7 +1368,8 @@
         hintBtn.classList.add('hidden');
       }
 
-      const isChoice = data.quizType === 'choice';
+      const isImgChoice = data.quizType === 'imgchoice';
+      const isChoice = data.quizType === 'choice' || isImgChoice;
       const textForm = document.getElementById('stuTextForm');
       const choiceContainer = document.getElementById('stuChoiceContainer');
       textForm.classList.toggle('hidden', isChoice);
@@ -1372,7 +1383,14 @@
         if (isChoice) {
           const letters = ['A', 'B', 'C', 'D', 'E'];
           const options = q.options && q.options.length > 0 ? q.options : [((q.answers || [])[0] || '')];
-          document.getElementById('stuChoiceButtons').innerHTML = options.map((opt, i) => `
+          if (isImgChoice && q.optionImages) {
+            document.getElementById('stuChoiceButtons').innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;">' + q.optionImages.map((o, i) => `
+            <button type="button" data-option="${escapeHtml(o.label)}" onclick="submitChoiceAnswer(this, '${escapeHtml(o.label).replace(/'/g, "\\'")}')"
+              class="stu-choice-btn rounded-xl border-2 border-slate-200 hover:border-teal-500 bg-white transition shadow-sm" style="padding:.4rem;cursor:pointer;">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-black flex items-center justify-center" style="font-size:.85rem;">${letters[i] || (i + 1)}</span>
+              <img src="${o.image}" style="width:100%;height:130px;object-fit:contain;" />
+            </button>`).join('') + '</div>';
+          } else document.getElementById('stuChoiceButtons').innerHTML = options.map((opt, i) => `
             <button type="button" data-option="${escapeHtml(opt)}" onclick="submitChoiceAnswer(this, '${escapeHtml(opt).replace(/'/g, "\\'")}')"
               class="stu-choice-btn w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 bg-white font-bold text-slate-800 flex items-center gap-3 transition shadow-sm">
               <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">${letters[i] || (i + 1)}</span>
