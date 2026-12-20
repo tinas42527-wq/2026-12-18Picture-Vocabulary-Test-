@@ -1236,6 +1236,11 @@
       const errEl = document.getElementById('joinError');
       errEl.classList.add('hidden');
 
+      if (!className || !seatNo || !studentName) {
+        errEl.textContent = '班級、座號、姓名都要填寫！';
+        errEl.classList.remove('hidden');
+        return;
+      }
       if (!db) {
         errEl.textContent = '資料庫尚未連線，請確認 Firebase 設定。';
         errEl.classList.remove('hidden');
@@ -1245,6 +1250,14 @@
       db.ref('rooms/' + code).once('value').then((snap) => {
         if (!snap.exists()) {
           errEl.textContent = '找不到這個測驗代碼，請向老師確認！';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        // 班級+座號不可重複（座號 05 與 5 視為相同）
+        const normSeat = x => String(x || '').trim().replace(/^0+(?=\d)/, '');
+        const players = Object.values(snap.val().players || {});
+        if (players.some(p => String(p.className || '').trim() === className && normSeat(p.seatNo) === normSeat(seatNo))) {
+          errEl.textContent = `班級 ${className} 座號 ${seatNo} 已經有人加入了，請確認是否填錯！`;
           errEl.classList.remove('hidden');
           return;
         }
