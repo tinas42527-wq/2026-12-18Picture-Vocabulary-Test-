@@ -988,6 +988,15 @@
     // 5. 教師主控台邏輯
     // =========================================================================
     function enterTeacher() {
+      // 教師密碼保護（與互動學習網相同）
+      if (sessionStorage.getItem('tsl-teacher-mode') !== '1') {
+        const pw = prompt('請輸入教師密碼');
+        if (pw === null) return;
+        let h = 2166136261; const t = 'tsl-teacher:' + pw;
+        for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+        if (h !== 1318609527) { alert('密碼錯誤'); return; }
+        sessionStorage.setItem('tsl-teacher-mode', '1');
+      }
       switchView('teacher');
       renderBank();
       if (!currentRoomCode) createNewRoom();
