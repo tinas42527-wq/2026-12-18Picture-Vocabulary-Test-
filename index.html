@@ -39,6 +39,14 @@
       select { max-width: 100%; width: 100%; }
       .flex { flex-wrap: wrap; }
       input[type=number], input[type=text] { max-width: 100%; }
+      /* 老師端手機：整齊直式排版 */
+      #view-teacher > div:first-child { flex-direction: column; align-items: stretch !important; padding: 1rem !important; }
+      #view-teacher > div:first-child > div:first-child { flex-direction: column; min-width: 0 !important; width: 100%; }
+      #teaRoomCode { font-size: 2.6rem !important; }
+      #view-teacher select { width: 100%; padding: .8rem !important; border-radius: .8rem; }
+      #view-teacher label { flex: 1 1 30%; justify-content: center; padding: .6rem .3rem !important; }
+      #view-teacher > div:first-child > div:last-child { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #view-teacher > div:first-child > div:last-child button { width: 100%; padding: .9rem .5rem !important; }
     }
   </style>
 </head>
