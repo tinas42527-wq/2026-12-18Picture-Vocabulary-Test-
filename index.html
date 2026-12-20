@@ -1522,6 +1522,18 @@
       } else {
         setTimeout(() => {
           stuSubmittedCurrent = false;
+          if (stuLocalIndex >= qs.length - 1) {
+            // 最後一題不自動交卷，留給學生回頭檢查，按完成才結束
+            let fin = document.getElementById('stuFinishBtn');
+            if (!fin) { fin = document.createElement('button'); fin.id='stuFinishBtn'; document.getElementById('stuNavBtns').after(fin); }
+            fin.textContent = '✅ 檢查完畢，完成作答';
+            fin.style.cssText = 'display:block;width:100%;margin-top:.6rem;padding:.9rem;border-radius:.8rem;border:none;background:#0d9488;color:#fff;font-weight:900;font-size:1rem;cursor:pointer;';
+            fin.onclick = () => { fin.style.display='none'; stuLocalIndex = qs.length;
+              if (currentRoomData.status === 'ended') { renderStudentResult(currentRoomData); openTop5Modal(currentRoomData); }
+              else { const stats = getCompletionStats(currentRoomData); document.getElementById('stuWaitFinishCount').textContent = `${stats.finishedPlayers} / ${stats.totalPlayers} 人`; switchView('student-waiting-end'); } };
+            renderStudentQuestion(currentRoomData, stuLocalIndex);
+            return;
+          }
           stuLocalIndex++;
           if (stuLocalIndex >= qs.length) {
             if (currentRoomData.status === 'ended') {
