@@ -273,6 +273,7 @@
                 <option value="choice">題型：選擇題（5 選 1）</option>
                 <option value="text">題型：填空打字</option>
                 <option value="imgchoice">題型：看中文選圖片（5 選 1）</option>
+                <option value="mixed">題型：混合（看圖選中文＋看中文選圖）</option>
               </select>
               <select id="teaQuizBookSelect" class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50">
                 <option value="ALL">未勾選時範圍：全部題目</option>
@@ -874,7 +875,7 @@
         ? shuffled.slice(0, countInput)
         : shuffled;
 
-      return picked.map(q => {
+      return picked.map((q, qi) => {
         const correctLabel = (q.answers || [])[0] || '';
         const distractorsPool = poolNames.filter(name => normalizeAnswer(name) !== normalizeAnswer(correctLabel));
         let distractors = shuffleArray(distractorsPool).slice(0, 4);
@@ -892,7 +893,7 @@
         const options = shuffleArray([correctLabel, ...distractors].filter(Boolean));
         const imgOf = name => { const found = questions.find(x => normalizeAnswer((x.answers || [])[0]) === normalizeAnswer(name)); return found ? found.image : ''; };
         const optionImages = options.map(name => ({ label: name, image: imgOf(name) }));
-        return { ...q, options, optionImages };
+        return { ...q, options, optionImages, qtype: qi % 2 === 0 ? 'choice' : 'imgchoice' };
       });
     }
 
@@ -1344,13 +1345,13 @@
       document.getElementById('stuQIndex').textContent = idx + 1;
       document.getElementById('stuQTotal').textContent = qs.length;
       document.getElementById('stuBookBadge').textContent = `${q.book || ''} · ${q.unit || ''}`;
-      document.getElementById('stuModeBadge').textContent = (data.quizType === 'choice' ? '選擇題 · ' : data.quizType === 'imgchoice' ? '選圖片 · ' : '填空題 · ') + (data.mode === 'sync' ? '同步' : '自主');
+      document.getElementById('stuModeBadge').textContent = (data.quizType === 'choice' ? '選擇題 · ' : data.quizType === 'imgchoice' ? '選圖片 · ' : data.quizType === 'mixed' ? '混合題 · ' : '填空題 · ') + (data.mode === 'sync' ? '同步' : '自主');
       document.getElementById('stuProgressBar').style.width = `${((idx + 1) / qs.length) * 100}%`;
       document.getElementById('stuQImage').src = q.image;
-      document.getElementById('stuQImage').parentElement.style.display = data.quizType === 'imgchoice' ? 'none' : '';
+      document.getElementById('stuQImage').parentElement.style.display = (data.quizType === 'imgchoice' || (data.quizType === 'mixed' && q.qtype === 'imgchoice')) ? 'none' : '';
       let wordPrompt = document.getElementById('stuWordPrompt');
       if (!wordPrompt) { wordPrompt = document.createElement('div'); wordPrompt.id = 'stuWordPrompt'; document.getElementById('stuQImage').parentElement.after(wordPrompt); }
-      if (data.quizType === 'imgchoice') {
+      if (data.quizType === 'imgchoice' || (data.quizType === 'mixed' && q.qtype === 'imgchoice')) {
         wordPrompt.style.display = '';
         wordPrompt.innerHTML = `<div style="text-align:center;padding:1.2rem 0 .4rem;"><div style="color:#64748b;font-size:.9rem;font-weight:700;">請選出這個詞彙的手語圖片（5 選 1）</div><div style="font-size:2.2rem;font-weight:900;margin-top:.4rem;">${escapeHtml((q.answers || [])[0] || '')}</div></div>`;
       } else wordPrompt.style.display = 'none';
@@ -1368,8 +1369,9 @@
         hintBtn.classList.add('hidden');
       }
 
-      const isImgChoice = data.quizType === 'imgchoice';
-      const isChoice = data.quizType === 'choice' || isImgChoice;
+      const effType = data.quizType === 'mixed' ? (q.qtype || 'choice') : data.quizType;
+      const isImgChoice = effType === 'imgchoice';
+      const isChoice = effType === 'choice' || isImgChoice;
       const textForm = document.getElementById('stuTextForm');
       const choiceContainer = document.getElementById('stuChoiceContainer');
       textForm.classList.toggle('hidden', isChoice);
