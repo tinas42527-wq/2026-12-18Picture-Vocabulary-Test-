@@ -1395,7 +1395,18 @@
       choiceContainer.classList.toggle('hidden', !isChoice);
 
       const already = me.answers && me.answers[idx];
-      if (!already && !stuSubmittedCurrent) {
+      const selfMode = data.mode !== 'sync';
+      if (selfMode) stuSubmittedCurrent = false;
+      // 上一題 / 下一題導覽（自主模式）
+      let nav = document.getElementById('stuNavBtns');
+      if (!nav) { nav = document.createElement('div'); nav.id = 'stuNavBtns'; document.getElementById('stuFeedback').before(nav); }
+      if (selfMode) {
+        nav.style.cssText = 'display:flex;gap:.6rem;margin-top:1rem;';
+        nav.innerHTML = `
+          <button type="button" ${idx===0?'disabled':''} onclick="stuLocalIndex--;renderStudentQuestion(currentRoomData,stuLocalIndex)" style="flex:1;padding:.7rem;border-radius:.8rem;border:2px solid #99f6e4;background:#fff;font-weight:900;cursor:pointer;${idx===0?'opacity:.4;':''}">◀ 上一題</button>
+          <button type="button" ${idx>=qs.length-1?'disabled':''} onclick="stuLocalIndex++;renderStudentQuestion(currentRoomData,stuLocalIndex)" style="flex:1;padding:.7rem;border-radius:.8rem;border:2px solid #99f6e4;background:#fff;font-weight:900;cursor:pointer;${idx>=qs.length-1?'opacity:.4;':''}">下一題 ▶</button>`;
+      } else nav.style.display = 'none';
+      if ((!already || selfMode) && !stuSubmittedCurrent) {
         document.getElementById('stuWaitingNext').classList.add('hidden');
         document.getElementById('stuFeedback').classList.add('hidden');
 
@@ -1483,7 +1494,9 @@
       const pRef = currentRoomRef.child('players/' + stuId);
       pRef.once('value').then((snap) => {
         const p = snap.val() || { score: 0, correctCount: 0 };
-        const newCorrect = (p.correctCount || 0) + (isCorrect ? 1 : 0);
+        const prev = p.answers && p.answers[idx];
+        const delta = (isCorrect ? 1 : 0) - (prev && prev.isCorrect ? 1 : 0);
+        const newCorrect = Math.max(0, (p.correctCount || 0) + delta);
         const newScore = qs.length > 0 ? Math.round((newCorrect / qs.length) * maxScore * 10) / 10 : 0;
         pRef.update({
           score: newScore,
