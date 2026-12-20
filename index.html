@@ -25,6 +25,18 @@
       from { opacity: 0; transform: scale(0.85) translateY(16px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
+    /* 手機最適版面 */
+    @media (max-width: 767px) {
+      html, body { overflow-x: hidden; }
+      input, select, button { font-size: 16px !important; }
+      button, select { min-height: 44px; }
+      .stu-choice-btn { min-height: 52px; }
+      #stuChoiceButtons img { height: 110px !important; }
+      main, section { padding-left: .75rem !important; padding-right: .75rem !important; }
+      h1 { font-size: 1.5rem !important; }
+      h2 { font-size: 1.25rem !important; }
+      table { font-size: .8rem; }
+    }
   </style>
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen flex flex-col">
