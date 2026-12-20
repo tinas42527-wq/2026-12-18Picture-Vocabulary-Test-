@@ -99,12 +99,12 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1">班級</label>
-              <input id="joinClass" type="text" required placeholder="例如：701"
+              <input id="joinClass" type="text" inputmode="numeric" pattern="\d+" required placeholder="例如：201" title="班級只能填數字" oninput="this.value=this.value.replace(/\D/g,'')"
                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
             </div>
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1">座號</label>
-              <input id="joinSeat" type="text" required placeholder="例如：05"
+              <input id="joinSeat" type="text" inputmode="numeric" pattern="\d+" required placeholder="例如：05" title="座號只能填數字" oninput="this.value=this.value.replace(/\D/g,'')"
                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none" />
             </div>
             <div>
@@ -1240,6 +1240,11 @@
       const errEl = document.getElementById('joinError');
       errEl.classList.add('hidden');
 
+      if (!/^\d+$/.test(className) || !/^\d+$/.test(seatNo)) {
+        errEl.textContent = '班級和座號只能填數字！';
+        errEl.classList.remove('hidden');
+        return;
+      }
       if (!className || !seatNo || !studentName) {
         errEl.textContent = '班級、座號、姓名都要填寫！';
         errEl.classList.remove('hidden');
