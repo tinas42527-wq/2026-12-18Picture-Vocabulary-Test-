@@ -1015,14 +1015,38 @@
     // 5. 教師主控台邏輯
     // =========================================================================
     function enterTeacher() {
-      // 教師密碼保護（與互動學習網相同）
+      // 教師密碼保護（與互動學習網相同，頁面內視窗）
       if (sessionStorage.getItem('tsl-teacher-mode') !== '1') {
-        const pw = prompt('請輸入教師密碼');
-        if (pw === null) return;
-        let h = 2166136261; const t = 'tsl-teacher:' + pw;
-        for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-        if (h !== 1318609527) { alert('密碼錯誤'); return; }
-        sessionStorage.setItem('tsl-teacher-mode', '1');
+        let modal = document.getElementById('teacherPwModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'teacherPwModal';
+          modal.innerHTML = `<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;">
+            <div style="background:#fff;border-radius:1rem;padding:1.5rem;width:100%;max-width:320px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+              <div style="font-size:1.15rem;font-weight:900;margin-bottom:1rem;">請輸入教師密碼</div>
+              <input id="teacherPwInput" type="password" inputmode="numeric" style="width:100%;padding:.8rem;border:2px solid #cbd5e1;border-radius:.8rem;text-align:center;font-size:1.2rem;letter-spacing:.3em;" />
+              <div id="teacherPwError" style="color:#e11d48;font-weight:700;font-size:.9rem;margin-top:.6rem;display:none;">密碼錯誤</div>
+              <div style="display:flex;gap:.6rem;margin-top:1.1rem;">
+                <button id="teacherPwCancel" style="flex:1;padding:.8rem;border-radius:.8rem;border:2px solid #e2e8f0;background:#fff;font-weight:900;cursor:pointer;">取消</button>
+                <button id="teacherPwOk" style="flex:1;padding:.8rem;border-radius:.8rem;border:none;background:#0d9488;color:#fff;font-weight:900;cursor:pointer;">確認</button>
+              </div>
+            </div></div>`;
+          document.body.appendChild(modal);
+          const submit = () => {
+            const pw = document.getElementById('teacherPwInput').value;
+            let h = 2166136261; const t = 'tsl-teacher:' + pw;
+            for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+            if (h !== 1318609527) { document.getElementById('teacherPwError').style.display = ''; return; }
+            sessionStorage.setItem('tsl-teacher-mode', '1');
+            modal.remove();
+            enterTeacher();
+          };
+          document.getElementById('teacherPwOk').onclick = submit;
+          document.getElementById('teacherPwCancel').onclick = () => modal.remove();
+          document.getElementById('teacherPwInput').onkeydown = e => { if (e.key === 'Enter') submit(); };
+        }
+        setTimeout(() => document.getElementById('teacherPwInput').focus(), 50);
+        return;
       }
       switchView('teacher');
       renderBank();
