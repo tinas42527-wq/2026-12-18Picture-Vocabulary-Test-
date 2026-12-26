@@ -293,6 +293,23 @@ div[class*="aspect-[4/3]"]>img:not(.hidden){display:block;width:100%;height:100%
 @media(max-width:767px){#stuChoiceButtons img{height:auto!important;max-height:min(20dvh,130px)}}
 
 </style>
+<style id="two-col-cards-20261226">/* 兩欄大卡 2026-12-26：圖片選項/卡片兩欄、圖滿卡寬 contain 不裁切；詳情圖適當上限 */
+
+#stuChoiceButtons>div{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#stuChoiceButtons .stu-choice-btn{padding:.3rem!important;min-width:0}
+#stuChoiceButtons img{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3;max-height:min(25dvh,250px)!important;object-fit:contain;background:#fff;border-radius:.6rem}
+div:has(>#stuQImage){width:min(460px,100%);aspect-ratio:4/3;max-height:min(34dvh,345px);margin-inline:auto}
+#stuQImage:not(.hidden){display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;background:#fff}
+div:has(>#teaCurrentQImg),div:has(>#qPreviewImg){width:min(420px,100%);aspect-ratio:4/3;max-height:min(34dvh,315px);margin-inline:auto}
+#teaCurrentQImg:not(.hidden),#qPreviewImg:not(.hidden){display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;background:#fff}
+div[class*="sm:grid-cols-2"]{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important}
+div[class*="sm:grid-cols-2"] div[class*="aspect-[4/3]"]>img{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain;background:#fff}
+@media(max-width:767px){
+ #stuChoiceButtons img{max-height:none!important}
+ div[class*="sm:grid-cols-2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+}
+
+</style>
 </head>
 <body class="bg-sky-50/60 text-slate-800 min-h-screen flex flex-col"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #bcd8c8;border-radius:999px;background:rgba(255,255,255,.92);color:#2e7d5b;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:0 3px 10px rgba(70,110,160,.08);position:relative;z-index:50">←回總入口</a>
 
