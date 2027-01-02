@@ -616,9 +616,13 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
                 <option value="imgchoice">題型：看中文選圖片（5 選 1）</option>
                 <option value="mixed">題型：混合（看圖選中文＋看中文選圖）</option>
               </select>
-              <select id="teaQuizBookSelect" class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50">
-                <option value="ALL">未勾選時範圍：全部題目</option>
-              </select>
+              <div class="relative" id="teaScopeWrap">
+                <button type="button" id="teaScopeBtn" onclick="toggleScopePanel(event)"
+                  class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100">
+                  未勾選時範圍：全部題目 ▾
+                </button>
+                <div id="teaScopePanel" class="hidden absolute left-0 top-full mt-1 z-50 w-72 max-w-[85vw] max-h-96 overflow-y-auto bg-white border border-amber-300 rounded-xl shadow-lg p-3 space-y-3"></div>
+              </div>
               <select id="teaModeSelect" onchange="updateRoomSettings()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="self">自主作答（各自寫完）</option>
                 <option value="sync">同步控題（老師換題）</option>
@@ -945,6 +949,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let expandedBooks = {};
     let selectedUnitByBook = {};
     let selectedQuestionIds = new Set();
+    let selectedScopeUnits = new Set(); // 出題範圍：勾選的「冊\u0001單元」，空集合＝全部題目
+    let scopePanelOpen = false;
 
     let currentRoomCode = null;
     let currentRoomRef = null;
@@ -1208,21 +1214,103 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return copy;
     }
 
+    // 出題範圍：個別勾選單元（可跨冊多選組合），未勾選＝全部題目
+    function scopeKey(book, unit) { return book + '\u0001' + unit; }
+
+    function toggleScopePanel(e) {
+      if (e) e.stopPropagation();
+      scopePanelOpen = !scopePanelOpen;
+      renderScopePanel();
+    }
+
+    function toggleScopeUnit(encBook, encUnit, checked) {
+      const key = scopeKey(decodeURIComponent(encBook), decodeURIComponent(encUnit));
+      if (checked) selectedScopeUnits.add(key); else selectedScopeUnits.delete(key);
+      renderScopePanel();
+    }
+
+    function toggleScopeBook(encBook, selectAll) {
+      const book = decodeURIComponent(encBook);
+      getUniqueUnits(book).forEach(u => {
+        if (selectAll) selectedScopeUnits.add(scopeKey(book, u));
+        else selectedScopeUnits.delete(scopeKey(book, u));
+      });
+      renderScopePanel();
+    }
+
+    function clearScopeUnits() {
+      selectedScopeUnits.clear();
+      renderScopePanel();
+    }
+
+    function renderScopePanel() {
+      const btn = document.getElementById('teaScopeBtn');
+      const panel = document.getElementById('teaScopePanel');
+      if (!btn || !panel) return;
+      // 清掉已不存在的冊/單元勾選
+      const valid = new Set();
+      getUniqueBooks().forEach(b => getUniqueUnits(b).forEach(u => valid.add(scopeKey(b, u))));
+      selectedScopeUnits.forEach(k => { if (!valid.has(k)) selectedScopeUnits.delete(k); });
+
+      const scopedCount = selectedScopeUnits.size === 0
+        ? questions.length
+        : questions.filter(q => selectedScopeUnits.has(scopeKey(q.book || '第一冊', q.unit || '第1單元'))).length;
+      btn.textContent = selectedScopeUnits.size === 0
+        ? `未勾選時範圍：全部題目（${questions.length} 題）▾`
+        : `出題範圍：已勾 ${selectedScopeUnits.size} 個單元（共 ${scopedCount} 題）▾`;
+      btn.title = selectedScopeUnits.size === 0 ? '' :
+        [...selectedScopeUnits].map(k => k.split('\u0001').join(' ')).join('、');
+
+      panel.classList.toggle('hidden', !scopePanelOpen);
+      if (!scopePanelOpen) return;
+      const books = getUniqueBooks();
+      panel.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black text-slate-700">勾選出題單元（可多選）</span>
+          <button type="button" onclick="clearScopeUnits()" class="text-xs font-bold px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">清除（全部題目）</button>
+        </div>
+        ${books.length === 0 ? '<div class="text-xs text-slate-400">目前尚無題目</div>' : books.map(b => {
+          const bQs = questions.filter(q => (q.book || '第一冊') === b);
+          const units = getUniqueUnits(b);
+          const checkedUnits = units.filter(u => selectedScopeUnits.has(scopeKey(b, u))).length;
+          return `<div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-black text-amber-900">${escapeHtml(b)}（整冊 ${bQs.length} 題）</span>
+              <span class="flex gap-1">
+                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', true)" class="text-[11px] font-bold px-1.5 py-0.5 rounded border border-teal-300 text-teal-700 hover:bg-teal-50">全選此冊</button>
+                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', false)" class="text-[11px] font-bold px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-50" ${checkedUnits === 0 ? 'disabled style="opacity:.4"' : ''}>取消此冊</button>
+              </span>
+            </div>
+            <div class="space-y-0.5">
+              ${units.map(u => {
+                const cnt = bQs.filter(q => (q.unit || '第1單元') === u).length;
+                const checked = selectedScopeUnits.has(scopeKey(b, u));
+                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm ${checked ? 'bg-teal-50 font-bold text-teal-900' : 'hover:bg-slate-50 text-slate-700'}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScopeUnit('${encodeURIComponent(b)}', '${encodeURIComponent(u)}', this.checked)" class="w-4 h-4 accent-teal-600 shrink-0" />
+                  <span class="flex-1">${escapeHtml(u)}</span>
+                  <span class="text-xs text-slate-400">${cnt} 題</span>
+                </label>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="text-[11px] text-slate-400 leading-relaxed">未勾選任何單元＝全部題目。若題庫已勾選個別題目，則以勾選的題目出題。</div>`;
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!scopePanelOpen) return;
+      const wrap = document.getElementById('teaScopeWrap');
+      if (wrap && !wrap.contains(e.target)) { scopePanelOpen = false; renderScopePanel(); }
+    });
+
     function getQuestionsForQuiz() {
       let pool = [];
       if (selectedQuestionIds.size > 0) {
         pool = questions.filter(q => selectedQuestionIds.has(q.id));
+      } else if (selectedScopeUnits.size > 0) {
+        pool = questions.filter(q => selectedScopeUnits.has((q.book || '第一冊') + '\u0001' + (q.unit || '第1單元')));
       } else {
-        const val = document.getElementById('teaQuizBookSelect').value;
-        if (val === 'ALL') {
-          pool = [...questions];
-        } else if (val.startsWith('BOOK::')) {
-          const b = val.replace('BOOK::', '');
-          pool = questions.filter(q => (q.book || '第一冊') === b);
-        } else if (val.startsWith('UNIT::')) {
-          const [, b, u] = val.split('::');
-          pool = questions.filter(q => (q.book || '第一冊') === b && (q.unit || '第1單元') === u);
-        }
+        pool = [...questions];
       }
 
       const poolNames = [...new Set(pool.map(q => (q.answers || [])[0]).filter(Boolean))];
@@ -2228,21 +2316,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById('bankTotalCount').textContent = questions.length;
       updateSelectionBadges();
 
-      const quizSel = document.getElementById('teaQuizBookSelect');
-      const prevVal = quizSel.value;
-      let optsHtml = `<option value="ALL">未勾選時範圍：全部題目（${questions.length} 題）</option>`;
-      books.forEach(b => {
-        const bQs = questions.filter(q => (q.book || '第一冊') === b);
-        optsHtml += `<optgroup label="${escapeHtml(b)}">`;
-        optsHtml += `<option value="BOOK::${escapeHtml(b)}">${escapeHtml(b)}（整冊共 ${bQs.length} 題）</option>`;
-        getUniqueUnits(b).forEach(u => {
-          const uCnt = bQs.filter(q => (q.unit || '第1單元') === u).length;
-          optsHtml += `<option value="UNIT::${escapeHtml(b)}::${escapeHtml(u)}">└ ${escapeHtml(u)}（${uCnt} 題）</option>`;
-        });
-        optsHtml += `</optgroup>`;
-      });
-      quizSel.innerHTML = optsHtml;
-      if ([...quizSel.options].some(o => o.value === prevVal)) quizSel.value = prevVal;
+      renderScopePanel();
 
       const container = document.getElementById('booksAccordion');
       if (books.length === 0) {
