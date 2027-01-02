@@ -2675,12 +2675,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const isPractice = rec.category === 'practice' || !!rec.section ||
         /(綜合活動|對話練習|看圖說故事|看圖回答問題|句型及練習|句型一|句型二)/.test(text);
       if (isPractice) return null;
+      const book = cloudLibBookLabel(rec.book, text);
+      const unit = cloudLibUnitLabel(rec.unit, text);
+      const srcParts = String(rec.src || '').replace(/\.(jpe?g|png|webp|gif|bmp)$/i, '').split(/\s+/).filter(Boolean);
       return {
         id: String(rec.id || id),
         names,
         src: rec.src || '',
-        book: cloudLibBookLabel(rec.book, text),
-        unit: cloudLibUnitLabel(rec.unit, text)
+        srcParts,
+        book,
+        unit,
+        locations: (book !== '未分類' || unit !== '未分類') ? [{ book, unit }] : []
       };
     }
 
@@ -2701,12 +2706,71 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById('cloudLibModal').classList.add('hidden');
     }
 
+    function cloudLibNormKey(s) {
+      return String(s || '').replace(/[\s()（），。、？！：；「」]/g, '');
+    }
+
+    // 舊詞彙圖多半沒有 book/unit 欄位（610 張中僅 2 張有），篩選只剩「未分類」無法選冊單元。
+    // 改用雲端書櫃課文詞彙對照：詞出現在哪冊哪單元，就歸到那裡（一詞多處全部保留）。
+    async function buildCloudLibVocabMap() {
+      const map = {};
+      try {
+        const res = await fetch(CLOUD_LIB_FB + '/bookshelf.json');
+        if (!res.ok) return map;
+        const shelf = await res.json();
+        let books = (shelf && shelf.books) || [];
+        if (!Array.isArray(books)) books = Object.values(books);
+        books.forEach(b => {
+          const badge = (b && b.meta && (b.meta.badge || b.meta.title)) || '';
+          const m = String(badge).match(/第\s*0*(\d+)\s*冊/);
+          if (!m) return;
+          const book = cloudLibBookLabel(m[1], '');
+          let lessons = (b && b.lessons) || [];
+          if (!Array.isArray(lessons)) lessons = Object.values(lessons);
+          lessons.forEach(l => {
+            const unit = '第' + (l.unit || 1) + '單元';
+            let sentences = (l && l.sentences) || [];
+            if (!Array.isArray(sentences)) sentences = Object.values(sentences);
+            sentences.forEach(s => {
+              String((s && s.tsl) || '').split(/\s+/).forEach(tok => {
+                const k = cloudLibNormKey(tok);
+                if (!k) return;
+                if (!map[k]) map[k] = [];
+                if (!map[k].some(x => x.book === book && x.unit === unit)) map[k].push({ book, unit });
+              });
+            });
+          });
+        });
+      } catch (e) { /* 書櫃讀不到就維持未分類，不擋圖庫載入 */ }
+      return map;
+    }
+
+    function assignCloudLibLocations(vocabMap) {
+      const bookNum = b => { const m = String(b).match(/第\s*0*(\d+)\s*冊/); return m ? parseInt(m[1], 10) : 999; };
+      const unitNum = u => { const m = String(u).match(/第\s*0*(\d+)\s*單元/); return m ? parseInt(m[1], 10) : 999; };
+      cloudLibItems.forEach(item => {
+        if (item.locations.length) return; // 已有 book/unit 欄位
+        const found = [];
+        (item.srcParts.concat(item.names)).forEach(n => {
+          (vocabMap[cloudLibNormKey(n)] || []).forEach(loc => {
+            if (!found.some(x => x.book === loc.book && x.unit === loc.unit)) found.push(loc);
+          });
+        });
+        found.sort((a, b) => bookNum(a.book) - bookNum(b.book) || unitNum(a.unit) - unitNum(b.unit));
+        item.locations = found;
+        if (found.length) { item.book = found[0].book; item.unit = found[0].unit; }
+      });
+    }
+
     async function loadCloudLibrary(force) {
       if (cloudLibLoaded && !force) { renderCloudLibrary(); return; }
       setCloudLibStatus('⏳ 正在載入雲端圖庫清單…');
       document.getElementById('cloudLibGrid').innerHTML = '<div class="text-sm text-slate-400 py-10 text-center" style="grid-column:1/-1">載入中…</div>';
       try {
-        const res = await fetch(CLOUD_LIB_FB + '/imagesIndex.json');
+        const [res, vocabMap] = await Promise.all([
+          fetch(CLOUD_LIB_FB + '/imagesIndex.json'),
+          buildCloudLibVocabMap()
+        ]);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         cloudLibItems = [];
@@ -2716,6 +2780,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (item) cloudLibItems.push(item);
           });
         }
+        assignCloudLibLocations(vocabMap);
         const bookNum = b => { const m = String(b).match(/第\s*0*(\d+)\s*冊/); return m ? parseInt(m[1], 10) : 999; };
         const unitNum = u => { const m = String(u).match(/第\s*0*(\d+)\s*單元/); return m ? parseInt(m[1], 10) : 999; };
         cloudLibItems.sort((a, b) =>
@@ -2740,9 +2805,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function buildCloudLibBookFilter() {
       const sel = document.getElementById('cloudLibBookFilter');
       const cur = sel.value;
-      const books = [...new Set(cloudLibItems.map(x => x.book))];
+      const books = [...new Set(cloudLibItems.flatMap(x => x.locations.map(l => l.book)))];
+      if (cloudLibItems.some(x => !x.locations.length)) books.push('未分類');
       sel.innerHTML = '<option value="">全部冊別</option>' + books.map(b =>
-        `<option value="${escapeHtml(b)}">${escapeHtml(b)}（${cloudLibItems.filter(x => x.book === b).length}）</option>`).join('');
+        `<option value="${escapeHtml(b)}">${escapeHtml(b)}（${cloudLibItems.filter(x => b === '未分類' ? !x.locations.length : x.locations.some(l => l.book === b)).length}）</option>`).join('');
       if (books.includes(cur)) sel.value = cur;
       buildCloudLibUnitFilter();
     }
@@ -2751,10 +2817,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const book = document.getElementById('cloudLibBookFilter').value;
       const sel = document.getElementById('cloudLibUnitFilter');
       const cur = sel.value;
-      const pool = book ? cloudLibItems.filter(x => x.book === book) : cloudLibItems;
-      const units = [...new Set(pool.map(x => x.unit))].sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+      const pool = !book ? cloudLibItems
+        : book === '未分類' ? cloudLibItems.filter(x => !x.locations.length)
+        : cloudLibItems.filter(x => x.locations.some(l => l.book === book));
+      const units = [...new Set(pool.flatMap(x => x.locations.filter(l => !book || l.book === book).map(l => l.unit)))]
+        .sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
       sel.innerHTML = '<option value="">全部單元</option>' + units.map(u =>
-        `<option value="${escapeHtml(u)}">${escapeHtml(u)}（${pool.filter(x => x.unit === u).length}）</option>`).join('');
+        `<option value="${escapeHtml(u)}">${escapeHtml(u)}（${pool.filter(x => x.locations.some(l => (!book || l.book === book) && l.unit === u)).length}）</option>`).join('');
       if (units.includes(cur)) sel.value = cur;
     }
 
@@ -2763,8 +2832,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const book = document.getElementById('cloudLibBookFilter').value;
       const unit = document.getElementById('cloudLibUnitFilter').value;
       return cloudLibItems.filter(x => {
-        if (book && x.book !== book) return false;
-        if (unit && x.unit !== unit) return false;
+        if (book === '未分類') { if (x.locations.length) return false; }
+        else if (book || unit) {
+          if (!x.locations.some(l => (!book || l.book === book) && (!unit || l.unit === unit))) return false;
+        }
         if (kw && !(x.names.join(' ') + ' ' + x.src + ' ' + x.book + ' ' + x.unit).toLowerCase().includes(kw)) return false;
         return true;
       });
@@ -2817,7 +2888,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <input type="checkbox" ${checked ? 'checked' : ''} ${imported ? 'disabled' : ''} onchange="toggleCloudLibItem('${encId}', this.checked)" class="w-4 h-4 mt-0.5 accent-sky-600 shrink-0" />
                 <span class="font-bold text-sm text-slate-800 leading-snug">${escapeHtml(item.names.join('、'))}</span>
               </span>
-              <span class="cloud-lib-card-sub">${escapeHtml(item.book)}・${escapeHtml(item.unit)}${imported ? '・<b class="text-teal-700">已在題庫</b>' : ''}</span>
+              <span class="cloud-lib-card-sub">${item.locations.length ? escapeHtml(item.locations.map(l => l.book + '・' + l.unit).join('、')) : '未分類'}${imported ? '・<b class="text-teal-700">已在題庫</b>' : ''}</span>
             </span>
           </label>`;
         }).join('');
@@ -2871,17 +2942,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           const dataUrl = await fetchCloudLibImage(item.id);
           if (!dataUrl) throw new Error('圖庫沒有這張圖的資料');
           const compressed = dataUrl.startsWith('data:') ? await compressDataUrl(dataUrl) : dataUrl;
+          const fBook = document.getElementById('cloudLibBookFilter').value;
+          const fUnit = document.getElementById('cloudLibUnitFilter').value;
+          const loc = item.locations.find(l => (!fBook || fBook === '未分類' || l.book === fBook) && (!fUnit || l.unit === fUnit))
+            || item.locations[0] || { book: item.book, unit: item.unit };
           questions.push({
             id: 'lib_' + item.id.replace(/[.#$\/\[\]]/g, '_'),
-            book: item.book,
-            unit: item.unit,
+            book: loc.book,
+            unit: loc.unit,
             image: compressed,
             answers: item.names,
             hint: '',
             source: 'cloud-library',
             libraryId: item.id
           });
-          expandedBooks[item.book] = true;
+          expandedBooks[loc.book] = true;
           added++;
           cloudLibSelected.delete(item.id);
         } catch (err) {
