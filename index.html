@@ -621,7 +621,7 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
                   class="text-xs font-bold border border-amber-300 text-amber-900 rounded-lg px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100">
                   未勾選時範圍：全部題目 ▾
                 </button>
-                <div id="teaScopePanel" class="hidden absolute left-0 top-full mt-1 z-50 w-72 max-w-[85vw] max-h-96 overflow-y-auto bg-white border border-amber-300 rounded-xl shadow-lg p-3 space-y-3"></div>
+                <div id="teaScopePanel" class="hidden absolute left-0 top-full mt-1 z-50 w-80 max-w-[92vw] max-h-96 overflow-y-auto bg-white border border-amber-300 rounded-xl shadow-lg p-3 space-y-3"></div>
               </div>
               <select id="teaModeSelect" onchange="updateRoomSettings()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="self">自主作答（各自寫完）</option>
@@ -1267,28 +1267,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-black text-slate-700">勾選出題單元（可多選）</span>
-          <button type="button" onclick="clearScopeUnits()" class="text-xs font-bold px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">清除（全部題目）</button>
+          <button type="button" onclick="clearScopeUnits()" class="text-xs font-bold px-2 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0">清除（全部題目）</button>
         </div>
         ${books.length === 0 ? '<div class="text-xs text-slate-400">目前尚無題目</div>' : books.map(b => {
           const bQs = questions.filter(q => (q.book || '第一冊') === b);
           const units = getUniqueUnits(b);
           const checkedUnits = units.filter(u => selectedScopeUnits.has(scopeKey(b, u))).length;
           return `<div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-xs font-black text-amber-900">${escapeHtml(b)}（整冊 ${bQs.length} 題）</span>
-              <span class="flex gap-1">
-                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', true)" class="text-[11px] font-bold px-1.5 py-0.5 rounded border border-teal-300 text-teal-700 hover:bg-teal-50">全選此冊</button>
-                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', false)" class="text-[11px] font-bold px-1.5 py-0.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-50" ${checkedUnits === 0 ? 'disabled style="opacity:.4"' : ''}>取消此冊</button>
-              </span>
+            <div class="mb-1.5">
+              <div class="text-xs font-black text-amber-900 leading-snug break-words">${escapeHtml(b)}（整冊 ${bQs.length} 題）</div>
+              <div class="flex justify-end gap-1.5 mt-1">
+                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', true)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-teal-300 text-teal-700 hover:bg-teal-50 whitespace-nowrap shrink-0">全選此冊</button>
+                <button type="button" onclick="toggleScopeBook('${encodeURIComponent(b)}', false)" class="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 whitespace-nowrap shrink-0" ${checkedUnits === 0 ? 'disabled style="opacity:.4"' : ''}>取消此冊</button>
+              </div>
             </div>
-            <div class="space-y-0.5">
+            <div class="grid grid-cols-2 gap-1.5">
               ${units.map(u => {
                 const cnt = bQs.filter(q => (q.unit || '第1單元') === u).length;
                 const checked = selectedScopeUnits.has(scopeKey(b, u));
-                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm ${checked ? 'bg-teal-50 font-bold text-teal-900' : 'hover:bg-slate-50 text-slate-700'}">
+                return `<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg cursor-pointer text-sm min-w-0 ${checked ? 'bg-teal-50 font-bold text-teal-900' : 'hover:bg-slate-50 text-slate-700'}">
                   <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleScopeUnit('${encodeURIComponent(b)}', '${encodeURIComponent(u)}', this.checked)" class="w-4 h-4 accent-teal-600 shrink-0" />
-                  <span class="flex-1">${escapeHtml(u)}</span>
-                  <span class="text-xs text-slate-400">${cnt} 題</span>
+                  <span class="flex-1 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(u)}</span>
+                  <span class="text-xs text-slate-400 whitespace-nowrap shrink-0">${cnt} 題</span>
                 </label>`;
               }).join('')}
             </div>
