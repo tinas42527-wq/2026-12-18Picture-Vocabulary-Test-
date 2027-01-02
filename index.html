@@ -387,6 +387,14 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
 .cloud-lib-card-sub{display:block;font-size:.72rem;color:#64748b;margin-top:.25rem;line-height:1.45}
 .cloud-lib-foot{padding:.8rem 1.1rem;border-top:1px solid #d6ecfd;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;background:#fff}
 @media(max-width:640px){#cloudLibModal{padding:0}.cloud-lib-box{max-height:100dvh;height:100dvh;border-radius:0}.cloud-lib-filters{grid-template-columns:1fr 1fr}.cloud-lib-filters input{grid-column:1/-1}.cloud-lib-grid{grid-template-columns:1fr 1fr}.cloud-lib-foot button{flex:1 1 42%}}
+/* 歷史成績 */
+.hist-card{border:2px solid #dbe7f5;border-radius:18px;padding:16px;background:linear-gradient(135deg,#fff,#f4f9fd)}
+.hist-code{font-size:30px;font-weight:900;letter-spacing:.18em;color:#2b6ea8;line-height:1.1}
+.hist-meta{font-weight:700;color:#5a6a86;line-height:1.65;margin-top:5px;overflow-wrap:anywhere}
+.hist-detail{margin-top:12px;overflow-x:auto}
+.hist-detail table{min-width:0;width:100%;border-collapse:collapse;font-size:13.5px}
+.hist-detail th,.hist-detail td{border-bottom:1.5px solid #e4e9f6;padding:7px 4px;text-align:left;white-space:nowrap}
+@media(max-width:640px){.hist-btns button{flex:1 1 42%}.hist-code{font-size:27px}}
 </style>
 </head>
 <body class="bg-sky-50/60 text-slate-800 min-h-screen flex flex-col"><div class="page-topbar"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #bcd8c8;border-radius:999px;background:rgba(255,255,255,.92);color:#2e7d5b;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:0 3px 10px rgba(70,110,160,.08);position:relative;z-index:50">←回總入口</a><button type="button" class="page-bgbtn" id="pageBgBtn" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false"><span id="pageBgLabel">🎨背景</span><span class="caret">▼</span></button></div><div class="page-bgmenu" id="pageBgMenu" role="menu" aria-label="背景漸層顏色與方向"><div class="mgh">背景顏色</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="page"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#eef6fe,#d6ecfd,#c4e4f9)"></span>🎨 本頁色系</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="rainbow"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dff7e8,#e3f0fc,#fde8f1,#fdf3d7,#e9e2fb)"></span>🌈 浪漫彩虹</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="mint"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7e8,#fdf6da,#d3ecfb)"></span>🌿 薄荷清晨</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="dream"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#e2ecfd,#e9e2fb,#fde8f1)"></span>💜 藍紫夢境</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="sunset"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#fdf3d7,#fdeeda,#f3eafd)"></span>🌇 奶油暖陽</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="ocean"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7ec,#d9f0fb,#e2ecfd)"></span>🌊 綠藍清新</button><div class="msep"></div><div class="mgh">漸層方向</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="auto"><span class="chk">✓</span>🔄 自動流動</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag"><span class="chk">✓</span>↘ 左上 → 右下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag2"><span class="chk">✓</span>↙ 右上 → 左下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="horiz"><span class="chk">✓</span>→ 左 → 右</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="vert"><span class="chk">✓</span>↓ 上 → 下</button><p class="mnote">顏色與方向選好會自動保存，下次打開還是這個背景（保存在這台裝置）。</p></div><script>(function(){var PAL={page:"🎨本頁色系",rainbow:"🎨浪漫彩虹",mint:"🎨薄荷清晨",dream:"🎨藍紫夢境",sunset:"🎨奶油暖陽",ocean:"🎨綠藍清新"};var DIR={auto:"自動流動",diag:"左上→右下",diag2:"右上→左下",horiz:"左→右",vert:"上→下"};var btn=document.getElementById("pageBgBtn"),menu=document.getElementById("pageBgMenu"),label=document.getElementById("pageBgLabel");if(!btn||!menu)return;function sync(){var p=document.documentElement.dataset.pagebgpalette||"page",d=document.documentElement.dataset.pagebgdir||"diag";label.textContent=PAL[p]||PAL.page;btn.title="背景："+(PAL[p]||PAL.page)+"・"+(DIR[d]||DIR.diag);menu.querySelectorAll(".mopt").forEach(function(o){var on=o.dataset.kind==="palette"?o.dataset.mode===p:o.dataset.mode===d;o.classList.toggle("sel",on);o.setAttribute("aria-checked",on?"true":"false");});}function save(){try{localStorage.setItem("quizBg",JSON.stringify({palette:document.documentElement.dataset.pagebgpalette,dir:document.documentElement.dataset.pagebgdir}));}catch(e){}}function close(){menu.classList.remove("open");btn.setAttribute("aria-expanded","false");}function open(){sync();menu.classList.add("open");btn.setAttribute("aria-expanded","true");var r=btn.getBoundingClientRect(),w=menu.offsetWidth;menu.style.top=(r.bottom+8)+"px";menu.style.left=Math.max(12,Math.min(r.right-w,window.innerWidth-w-12))+"px";}btn.onclick=function(e){e.stopPropagation();menu.classList.contains("open")?close():open();};menu.querySelectorAll(".mopt").forEach(function(o){o.onclick=function(){if(o.dataset.kind==="palette")document.documentElement.dataset.pagebgpalette=o.dataset.mode;else document.documentElement.dataset.pagebgdir=o.dataset.mode;save();sync();};});document.addEventListener("click",function(e){if(menu.classList.contains("open")&&!menu.contains(e.target)&&!btn.contains(e.target))close();});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("open")){close();btn.focus();}});window.addEventListener("scroll",function(){if(menu.classList.contains("open"))close();},{passive:true});window.addEventListener("resize",function(){if(menu.classList.contains("open"))close();});menu.addEventListener("scroll",function(e){e.stopPropagation();},{passive:true});sync();})();</script>
@@ -682,9 +690,10 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
       </div>
 
       <!-- 教師分頁切換 -->
-      <div class="flex gap-2 border-b border-slate-200">
+      <div class="flex gap-2 border-b border-slate-200 overflow-x-auto whitespace-nowrap">
         <button onclick="switchTeacherTab('monitor')" id="tabBtn-monitor" class="px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700">📡 即時監考看板</button>
         <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（雲端圖庫 / 勾選 / ZIP）</button>
+        <button onclick="switchTeacherTab('history')" id="tabBtn-history" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">🕘 歷史成績</button>
       </div>
 
       <!-- 分頁一：即時監考 -->
@@ -855,6 +864,23 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
           <div id="booksAccordion" class="space-y-4"></div>
         </div>
       </div>
+
+      <!-- 分頁三：歷史成績 -->
+      <div id="tab-history" class="hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="font-bold text-slate-800 text-lg">🕘 歷史成績</h3>
+          <p class="text-sm text-slate-500 leading-relaxed mt-1">每一場都會記錄測驗代碼、時間、班級與學生成績；換新代碼或重置房間後，舊成績仍保留在這裡。點「開啟房間」可看完整看板、匯出，或用原題目補考。</p>
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <input id="historySearch" type="text" placeholder="搜尋代碼、班級、姓名或日期" oninput="renderHistory()" class="flex-1 min-w-[220px] px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-teal-500" />
+            <button onclick="loadHistory(true)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">重新整理</button>
+            <span id="historyInfo" class="text-sm font-bold text-slate-500"></span>
+          </div>
+          <div id="historyMsg" class="text-sm font-bold mt-3"></div>
+          <div id="historyList" class="space-y-4 mt-4">
+            <div class="py-8 text-center text-slate-400 font-bold">尚未載入歷史成績。</div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -871,7 +897,7 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
         <button onclick="copyJoinLink()" class="px-4 py-2.5 rounded-xl border border-teal-300 hover:bg-teal-50 text-teal-800 text-sm font-bold transition">複製學生加入連結</button>
         <button onclick="closeJoinQr('bank')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold transition">先設定題目</button>
         <button onclick="closeJoinQr('monitor')" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">進入監考看板</button>
-        <button onclick="startQuizFromJoinQr()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">▶ 開始測驗</button>
+        <button id="qrStartBtn" onclick="startQuizFromJoinQr()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">▶ 開始測驗</button>
       </div>
       <span id="copyJoinMsg" class="block mt-2 text-sm font-bold text-teal-700"></span>
     </div>
@@ -1508,6 +1534,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     function goHome() {
+      if (currentRoomCode && currentRoomData) saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
       stopTimerDisplay();
       closeTop5Modal();
       const jq=document.getElementById('joinQrOverlay'); if(jq)jq.classList.add('hidden');
@@ -1562,12 +1589,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function switchTeacherTab(tab) {
       document.getElementById('tab-monitor').classList.toggle('hidden', tab !== 'monitor');
       document.getElementById('tab-bank').classList.toggle('hidden', tab !== 'bank');
-      document.getElementById('tabBtn-monitor').className = tab === 'monitor'
-        ? 'px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700'
-        : 'px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
-      document.getElementById('tabBtn-bank').className = tab === 'bank'
-        ? 'px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700'
-        : 'px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+      document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+      ['monitor', 'bank', 'history'].forEach(name => {
+        document.getElementById('tabBtn-' + name).className = tab === name
+          ? 'px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700'
+          : 'px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700';
+      });
+      if (tab === 'history') loadHistory(false);
     }
 
     function joinUrl(code){const base=location.protocol.indexOf('http')===0?location.origin+location.pathname:location.href.split(/[?#]/)[0];return base+'?join=student&code='+encodeURIComponent(code);}
@@ -1617,22 +1645,31 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
-    function createNewRoom() {
+    async function createNewRoom() {
       if (!db) {
         alert('Firebase 資料庫尚未連線，請先確認 databaseURL 與資料庫狀態！');
         return;
       }
+      if (currentRoomCode && currentRoomData) await saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
       stopTimerDisplay();
       closeTop5Modal();
       hasShownTop5ForCurrentRound = false;
       if (currentRoomRef) currentRoomRef.off();
-      const code = String(Math.floor(1000 + Math.random() * 9000));
+      let code = '', ok = false;
+      for (let t = 0; t < 12 && !ok; t++) {
+        code = String(Math.floor(1000 + Math.random() * 9000));
+        const old = await fetchQuizRoomSummary(code).catch(() => null);
+        if (old && Date.now() - (old.createdAt || 0) > 12 * 3600 * 1000) {
+          await saveHistorySnapshot(code, old, true).catch(() => {});
+          ok = true;
+        } else if (!old) ok = true;
+      }
+      if (!ok) { alert('代碼產生失敗，請再按一次「換新代碼」。'); return; }
       currentRoomCode = code;
       document.getElementById('teaRoomCode').textContent = code;
       renderTeacherQr(code);
-
-      currentRoomRef = db.ref('rooms/' + code);
-      currentRoomRef.set({
+      const createdAt = Date.now();
+      const roomData = {
         status: 'waiting',
         mode: document.getElementById('teaModeSelect').value,
         quizType: document.getElementById('teaQuizTypeSelect').value,
@@ -1642,8 +1679,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         endTime: null,
         currentIndex: 0,
         questions: getQuestionsForQuiz(),
-        createdAt: Date.now()
-      }).catch(err => alert('建立房間失敗：' + err.message));
+        createdAt: createdAt,
+        historyId: createdAt + '_' + code
+      };
+      currentRoomData = roomData;
+      currentRoomRef = db.ref('rooms/' + code);
+      try {
+        await currentRoomRef.set(roomData);
+        await saveHistorySnapshot(code, roomData, true).catch(() => {});
+      } catch (err) { alert('建立房間失敗：' + err.message); }
       listenRoomAsTeacher();
       openJoinQr();
     }
@@ -1654,6 +1698,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!data) return;
         currentRoomData = data;
         renderTeacherUI(data);
+        saveHistorySnapshot(currentRoomCode, data).catch(() => {});
         startTimerDisplay(data, true);
 
         if (data.status === 'waiting' || data.status === 'playing') {
@@ -1662,7 +1707,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         if (data.status === 'playing') {
           const stats = getCompletionStats(data);
-          if (stats.allFinished) {
+          if (data.awaitingMakeup && stats.totalPlayers > (data.makeupBaseCount || 0)) {
+            currentRoomRef.update({ awaitingMakeup: null, makeupBaseCount: null });
+          } else if (stats.allFinished && !data.awaitingMakeup) {
             currentRoomRef.update({ status: 'ended' });
           }
         } else if (data.status === 'ended') {
@@ -1673,15 +1720,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function updateRoomSettings() {
       if (!currentRoomRef) return;
-      currentRoomRef.update({
+      const patch = {
         mode: document.getElementById('teaModeSelect').value,
         quizType: document.getElementById('teaQuizTypeSelect').value,
         showFeedback: document.getElementById('teaShowFeedback').checked
-      });
+      };
+      currentRoomRef.update(patch);
+      if (currentRoomData) {
+        currentRoomData = Object.assign({}, currentRoomData, patch);
+        saveHistorySnapshot(currentRoomCode, currentRoomData).catch(() => {});
+      }
     }
 
     function teacherStartQuiz() {
-      const quizQs = getQuestionsForQuiz();
+      const existingQs = currentRoomData ? normalizeHistoryQuestions(currentRoomData.questions) : [];
+      const quizQs = (currentRoomData && currentRoomData.status === 'ended' && existingQs.length) ? existingQs : getQuestionsForQuiz();
       if (quizQs.length === 0) return alert('目前沒有可出的題目，請先新增、匯入或勾選題目！');
       const totalScore = getConfiguredTotalScore();
       const mins = getConfiguredTimeLimitMinutes();
@@ -1690,9 +1743,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       closeTop5Modal();
       closeJoinQr();
 
-      currentRoomRef.update({
+      const wasEnded = currentRoomData && currentRoomData.status === 'ended';
+      const patch = {
         status: 'playing',
         currentIndex: 0,
+        awaitingMakeup: wasEnded ? true : null,
+        makeupBaseCount: wasEnded ? Object.keys(currentRoomData.players || {}).length : null,
         questions: quizQs,
         totalScore: totalScore,
         timeLimitMinutes: mins,
@@ -1700,7 +1756,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         quizType: document.getElementById('teaQuizTypeSelect').value,
         mode: document.getElementById('teaModeSelect').value,
         showFeedback: document.getElementById('teaShowFeedback').checked
-      });
+      };
+      currentRoomRef.update(patch);
+      currentRoomData = Object.assign({}, currentRoomData || {}, patch);
+      saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
     }
 
     function teacherNextQuestion() {
@@ -1714,23 +1773,39 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function teacherEndQuiz() {
       currentRoomRef.update({ status: 'ended' });
+      if (currentRoomData) {
+        currentRoomData = Object.assign({}, currentRoomData, { status: 'ended' });
+        saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
+      }
     }
 
-    function teacherResetRoom() {
-      if (!confirm('確定要清空學生紀錄並重置為等待狀態嗎？')) return;
+    async function teacherResetRoom() {
+      if (!confirm('確定要清空學生紀錄並重置為等待狀態嗎？\n舊成績會保留在「歷史成績」。')) return;
+      const latest = await fetchQuizRoomSummary(currentRoomCode).catch(() => currentRoomData);
+      if (latest) await saveHistorySnapshot(currentRoomCode, latest, true).catch(() => {});
       stopTimerDisplay();
       closeTop5Modal();
       hasShownTop5ForCurrentRound = false;
-      currentRoomRef.update({
+      const createdAt = Date.now();
+      const patch = {
         status: 'waiting',
         currentIndex: 0,
         endTime: null,
         players: null,
+        awaitingMakeup: null,
+        makeupBaseCount: null,
         totalScore: getConfiguredTotalScore(),
         timeLimitMinutes: getConfiguredTimeLimitMinutes(),
         quizType: document.getElementById('teaQuizTypeSelect').value,
-        questions: getQuestionsForQuiz()
-      });
+        mode: document.getElementById('teaModeSelect').value,
+        showFeedback: document.getElementById('teaShowFeedback').checked,
+        questions: getQuestionsForQuiz(),
+        createdAt: createdAt,
+        historyId: createdAt + '_' + currentRoomCode
+      };
+      await currentRoomRef.update(patch);
+      currentRoomData = Object.assign({}, currentRoomData || {}, patch);
+      await saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
       openJoinQr();
     }
 
@@ -1745,9 +1820,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
           : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
 
-      document.getElementById('btnShowJoinQr').classList.toggle('hidden', data.status !== 'waiting');
+      document.getElementById('btnShowJoinQr').classList.remove('hidden');
       const joinQrCount=document.getElementById('joinQrCount'); if(joinQrCount)joinQrCount.textContent=stats.totalPlayers;
-      if(data.status !== 'waiting')document.getElementById('joinQrOverlay').classList.add('hidden');
+      const qrStartBtn=document.getElementById('qrStartBtn');
+      if(qrStartBtn){qrStartBtn.disabled=data.status==='playing';qrStartBtn.textContent=data.status==='playing'?'測驗進行中':'▶ 開始測驗';qrStartBtn.style.opacity=data.status==='playing'?'0.55':'';}
+      if(data.status === 'playing')document.getElementById('joinQrOverlay').classList.add('hidden');
       document.getElementById('btnStartQuiz').classList.toggle('hidden', data.status === 'playing');
       document.getElementById('btnNextQ').classList.toggle('hidden', !(data.status === 'playing' && data.mode === 'sync'));
       document.getElementById('btnEndQuiz').classList.toggle('hidden', data.status !== 'playing');
@@ -1911,6 +1988,236 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       win.document.close();
       win.focus();
       setTimeout(() => { try { win.print(); } catch (e) {} }, 350);
+    }
+
+
+    // =========================================================================
+    // 歷史成績（記錄代碼，重置／換代碼後仍保留）
+    // =========================================================================
+    let historyEntries = [], historyLoading = false, historyOpenId = '', historySnapshotSigs = {}, deletedHistoryIds = new Set();
+    const QUIZ_FB = firebaseConfig.databaseURL.replace(/\/$/, '');
+    async function quizFbGet(path) {
+      const r = await fetch(QUIZ_FB + path);
+      if (!r.ok) throw new Error('讀取失敗 ' + r.status);
+      return r.json();
+    }
+    async function quizFbPut(path, val) {
+      const r = await fetch(QUIZ_FB + path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(val) });
+      if (!r.ok) throw new Error('儲存失敗 ' + r.status);
+      return r.json();
+    }
+    function normalizeHistoryQuestions(v) {
+      if (Array.isArray(v)) return v.filter(Boolean);
+      if (v && typeof v === 'object') return Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(Boolean);
+      return [];
+    }
+    function historyIdFor(code, room) {
+      if (room && room.historyId) return String(room.historyId).replace(/[^0-9A-Za-z_-]/g, '_');
+      return String((room && room.createdAt) || 0) + '_' + code;
+    }
+    function historyEntryFromRoom(code, room) {
+      room = room || {};
+      const qs = normalizeHistoryQuestions(room.questions);
+      const qCount = qs.length || room.questionCount || 0;
+      const players = room.players && typeof room.players === 'object' ? room.players : {};
+      const students = {};
+      Object.keys(players).forEach(k => {
+        const p = players[k]; if (!p) return;
+        const progress = p.answers && typeof p.answers === 'object' ? Object.keys(p.answers).length : (+p.progress || 0);
+        students[String(k).replace(/[^0-9A-Za-z_-]/g, '_')] = {
+          cls: p.className != null ? p.className : (p.cls != null ? p.cls : ''),
+          seat: p.seatNo != null ? p.seatNo : (p.seat != null ? p.seat : ''),
+          name: p.studentName || p.name || '',
+          progress: progress, correct: +p.correctCount || +p.correct || 0, score: +p.score || 0,
+          done: qCount > 0 && progress >= qCount, status: p.status || ''
+        };
+      });
+      const list = Object.values(students).filter(s => s.name);
+      const classes = [...new Set(list.map(s => String(s.cls)))].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b, 'zh-Hant', { numeric: true }));
+      const scopes = [...new Set(qs.filter(q => q && (q.book || q.unit)).map(q => [q.book, q.unit].filter(Boolean).join('・')))];
+      return {
+        id: historyIdFor(code, room), code: String(code), createdAt: room.createdAt || 0, updatedAt: Date.now(),
+        status: room.status || 'waiting', mode: room.mode || 'self', quizType: room.quizType || 'choice',
+        totalScore: room.totalScore || 100, timeLimitMinutes: room.timeLimitMinutes || 0, questionCount: qCount,
+        participantCount: list.length, finishedCount: list.filter(s => s.done).length,
+        averageScore: list.length ? Math.round(list.reduce((a, s) => a + (s.score || 0), 0) / list.length * 10) / 10 : 0,
+        classes: classes, scope: scopes.slice(0, 6).join('、') + (scopes.length > 6 ? '…' : ''), students: students
+      };
+    }
+    function normalizeHistoryEntry(id, raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const students = {};
+      const src = raw.students && typeof raw.students === 'object' ? raw.students : {};
+      Object.keys(src).forEach(k => {
+        const s = src[k];
+        if (s && s.name) students[k] = { cls: s.cls, seat: s.seat, name: s.name, progress: +s.progress || 0, correct: +s.correct || 0, score: +s.score || 0, done: !!s.done, status: s.status || '' };
+      });
+      const list = Object.values(students);
+      return {
+        id: String(raw.id || id), code: String(raw.code || String(id).split('_').pop() || ''), createdAt: +raw.createdAt || 0, updatedAt: +raw.updatedAt || 0,
+        status: raw.status || 'waiting', mode: raw.mode || 'self', quizType: raw.quizType || 'choice', totalScore: +raw.totalScore || 100,
+        timeLimitMinutes: +raw.timeLimitMinutes || 0, questionCount: +raw.questionCount || 0,
+        participantCount: raw.participantCount != null ? +raw.participantCount : list.length,
+        finishedCount: raw.finishedCount != null ? +raw.finishedCount : list.filter(s => s.done).length,
+        averageScore: +raw.averageScore || 0,
+        classes: Array.isArray(raw.classes) ? raw.classes.map(String) : [...new Set(list.map(s => String(s.cls)))],
+        scope: raw.scope || '', students: students, deleted: !!raw.deleted
+      };
+    }
+    function mergeHistoryEntry(entry) {
+      if (!entry) return;
+      if (entry.deleted) deletedHistoryIds.add(entry.id); else deletedHistoryIds.delete(entry.id);
+      const i = historyEntries.findIndex(e => e.id === entry.id);
+      if (i >= 0) historyEntries[i] = entry; else historyEntries.push(entry);
+      historyEntries.sort((a, b) => (b.createdAt || b.updatedAt) - (a.createdAt || a.updatedAt));
+    }
+    async function saveHistorySnapshot(code, room, force) {
+      if (!code || !room) return null;
+      const entry = historyEntryFromRoom(code, room);
+      if (deletedHistoryIds.has(entry.id)) return null;
+      const sig = JSON.stringify(Object.assign({}, entry, { updatedAt: 0 }));
+      if (!force && historySnapshotSigs[entry.id] === sig) return entry;
+      historySnapshotSigs[entry.id] = sig;
+      mergeHistoryEntry(entry);
+      await quizFbPut('/examHistory/' + encodeURIComponent(entry.id) + '.json', entry);
+      const tab = document.getElementById('tab-history');
+      if (tab && !tab.classList.contains('hidden')) renderHistory();
+      return entry;
+    }
+    async function fetchQuizRoomSummary(code) {
+      if (!code) return null;
+      const base = '/rooms/' + encodeURIComponent(code);
+      const vals = await Promise.all([
+        quizFbGet(base + '/createdAt.json').catch(() => null), quizFbGet(base + '/historyId.json').catch(() => null),
+        quizFbGet(base + '/status.json').catch(() => null), quizFbGet(base + '/mode.json').catch(() => null),
+        quizFbGet(base + '/quizType.json').catch(() => null), quizFbGet(base + '/totalScore.json').catch(() => null),
+        quizFbGet(base + '/timeLimitMinutes.json').catch(() => null), quizFbGet(base + '/players.json').catch(() => null),
+        quizFbGet(base + '/questions.json?shallow=true').catch(() => null)
+      ]);
+      if (vals.every(v => v == null)) return null;
+      const qCount = vals[8] && typeof vals[8] === 'object' ? Object.keys(vals[8]).length : 0;
+      return { createdAt: vals[0] || 0, historyId: vals[1] || '', status: vals[2] || 'waiting', mode: vals[3] || 'self', quizType: vals[4] || 'choice', totalScore: vals[5] || 100, timeLimitMinutes: vals[6] || 0, players: vals[7] || {}, questions: Array.from({ length: qCount }, () => ({})), questionCount: qCount };
+    }
+    async function loadHistory(force) {
+      if (historyLoading) return;
+      historyLoading = true;
+      const msg = document.getElementById('historyMsg');
+      msg.className = 'text-sm font-bold mt-3 text-teal-700'; msg.textContent = '載入歷史成績中…';
+      try {
+        if (currentRoomCode && currentRoomData) await saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
+        const rawIndex = await quizFbGet('/examHistory.json').catch(() => null);
+        historyEntries = [];
+        if (rawIndex && typeof rawIndex === 'object') Object.keys(rawIndex).forEach(id => mergeHistoryEntry(normalizeHistoryEntry(id, rawIndex[id])));
+        const meta = await quizFbGet('/examHistoryMeta.json').catch(() => null);
+        if (!meta || !meta.seededAt) {
+          const shallow = await quizFbGet('/rooms.json?shallow=true').catch(() => null);
+          const codes = shallow && typeof shallow === 'object' ? Object.keys(shallow).filter(c => /^\d{4}$/.test(c)) : [];
+          for (let i = 0; i < codes.length; i += 8) {
+            const batch = codes.slice(i, i + 8);
+            const summaries = await Promise.all(batch.map(code => fetchQuizRoomSummary(code).catch(() => null)));
+            await Promise.all(batch.map(async (code, j) => {
+              const room = summaries[j]; if (!room) return;
+              const entry = historyEntryFromRoom(code, room);
+              if (deletedHistoryIds.has(entry.id)) return;
+              const old = historyEntries.find(e => e.id === entry.id);
+              if (!old || entry.participantCount >= (old.participantCount || 0)) {
+                if (old && old.scope && !entry.scope) entry.scope = old.scope;
+                mergeHistoryEntry(entry);
+                await quizFbPut('/examHistory/' + encodeURIComponent(entry.id) + '.json', entry).catch(() => {});
+              }
+            }));
+          }
+          await quizFbPut('/examHistoryMeta.json', { seededAt: Date.now(), version: 1 }).catch(() => {});
+        } else {
+          const stale = historyEntries.filter(e => !e.deleted && e.status !== 'ended' && Date.now() - (e.createdAt || 0) < 7 * 24 * 3600 * 1000).slice(0, 60);
+          for (let i = 0; i < stale.length; i += 8) {
+            const batch = stale.slice(i, i + 8);
+            const summaries = await Promise.all(batch.map(e => fetchQuizRoomSummary(e.code).catch(() => null)));
+            await Promise.all(batch.map(async (old, j) => {
+              const room = summaries[j];
+              if (!room || historyIdFor(old.code, room) !== old.id) return;
+              const entry = historyEntryFromRoom(old.code, room);
+              if (old.scope && !entry.scope) entry.scope = old.scope;
+              mergeHistoryEntry(entry);
+              await quizFbPut('/examHistory/' + encodeURIComponent(entry.id) + '.json', entry).catch(() => {});
+            }));
+          }
+        }
+        msg.textContent = '';
+      } catch (e) {
+        msg.className = 'text-sm font-bold mt-3 text-amber-700';
+        msg.textContent = '歷史成績載入失敗，請檢查網路後按「重新整理」。';
+      }
+      historyLoading = false;
+      renderHistory();
+    }
+    function historyStatusText(st) { return st === 'ended' ? '已結束' : st === 'playing' ? '測驗進行中' : '等待中'; }
+    function historyDateText(ts) { return ts ? new Date(ts).toLocaleString('zh-TW', { hour12: false }) : '時間未記錄'; }
+    function historyTypeText(t) { return t === 'text' ? '填空打字' : t === 'imgchoice' ? '看中文選圖片' : t === 'mixed' ? '混合題型' : '選擇題'; }
+    function renderHistory() {
+      const listEl = document.getElementById('historyList'); if (!listEl) return;
+      const kw = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const all = historyEntries.filter(e => !e.deleted && (e.participantCount || 0) > 0);
+      const list = all.filter(e => {
+        if (!kw) return true;
+        const hay = [e.code, historyDateText(e.createdAt), historyStatusText(e.status), (e.classes || []).join(' '), e.scope, Object.values(e.students || {}).map(s => s.name).join(' ')].join(' ').toLowerCase();
+        return hay.includes(kw);
+      });
+      document.getElementById('historyInfo').textContent = '共 ' + all.length + ' 場' + (kw ? '・符合 ' + list.length + ' 場' : '');
+      listEl.innerHTML = list.length ? list.map(e => {
+        const students = Object.values(e.students || {}).sort((a, b) => (parseFloat(a.cls) || 0) - (parseFloat(b.cls) || 0) || (parseFloat(a.seat) || 0) - (parseFloat(b.seat) || 0));
+        const detail = historyOpenId === e.id ? '<div class="hist-detail"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>答對/進度</th><th>分數</th><th>名次</th><th>狀態</th></tr></thead><tbody>'
+          + students.map(s => '<tr><td>' + escapeHtml(s.cls) + '</td><td>' + escapeHtml(s.seat) + '</td><td><b>' + escapeHtml(s.name) + '</b></td><td>' + (s.progress || 0) + ' / ' + (e.questionCount || 0) + '</td><td>' + (s.correct || 0) + '</td><td><b>' + (s.score || 0) + '</b></td><td>' + (1 + students.filter(x => (x.score || 0) > (s.score || 0)).length) + '</td><td>' + (s.done ? '已完成 ✓' : '未完成') + '</td></tr>').join('')
+          + '</tbody></table><p class="text-sm font-bold text-slate-500 mt-2">補考：開啟房間後按「開始測驗」，會沿用這一場原題目；已作答完的學生不能重考。</p></div>' : '';
+        return '<article class="hist-card"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="font-black text-slate-500">測驗代碼</div><div class="hist-code">' + escapeHtml(e.code) + '</div></div>'
+          + '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">' + historyStatusText(e.status) + '</span></div>'
+          + '<div class="hist-meta">' + escapeHtml(historyDateText(e.createdAt)) + '<br>班級：' + escapeHtml((e.classes || []).join('、') || '未記錄') + '・參加 ' + (e.participantCount || 0) + ' 人・已完成 ' + (e.finishedCount || 0) + ' 人・平均 ' + (e.averageScore || 0) + ' / ' + (e.totalScore || 100) + ' 分<br>'
+          + (e.questionCount || 0) + ' 題・' + historyTypeText(e.quizType) + '・' + (e.mode === 'sync' ? '同步控題' : '自主作答') + (e.timeLimitMinutes ? '・限時 ' + e.timeLimitMinutes + ' 分鐘' : '') + (e.scope ? '<br>' + escapeHtml(e.scope) : '') + '</div>'
+          + '<div class="hist-btns flex flex-wrap gap-2 mt-3"><button onclick="historyAction(\'detail\',\'' + escapeHtml(e.id) + '\')" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold transition">' + (historyOpenId === e.id ? '收起成績' : '查看成績') + '</button>'
+          + '<button onclick="historyAction(\'open\',\'' + escapeHtml(e.id) + '\')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">開啟房間</button>'
+          + '<button onclick="historyAction(\'csv\',\'' + escapeHtml(e.id) + '\')" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold transition">匯出 CSV</button>'
+          + '<button onclick="historyAction(\'delete\',\'' + escapeHtml(e.id) + '\')" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold transition">刪除紀錄</button></div>' + detail + '</article>';
+      }).join('') : '<div class="py-8 text-center text-slate-400 font-bold">' + (all.length ? '找不到符合的歷史成績。' : '還沒有學生成績紀錄；學生加入測驗後，這裡會自動記錄代碼與成績。') + '</div>';
+    }
+    async function historyAction(action, id) {
+      const entry = historyEntries.find(e => e.id === id); if (!entry) return;
+      if (action === 'detail') { historyOpenId = historyOpenId === id ? '' : id; renderHistory(); return; }
+      if (action === 'csv') {
+        const students = Object.values(entry.students || {}).sort((a, b) => (parseFloat(a.cls) || 0) - (parseFloat(b.cls) || 0) || (parseFloat(a.seat) || 0) - (parseFloat(b.seat) || 0));
+        const rows = [['測驗代碼', '日期', '班級', '座號', '姓名', '進度', '答對題數', '分數', '滿分', '狀態']].concat(students.map(s => [entry.code, historyDateText(entry.createdAt), s.cls, s.seat, s.name, (s.progress || 0) + '/' + (entry.questionCount || 0), s.correct || 0, s.score || 0, entry.totalScore || 100, s.done ? '已完成' : '未完成']));
+        const blob = new Blob(['\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '手語測驗歷史成績_' + entry.code + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+      }
+      if (action === 'delete') {
+        if (!confirm('確定刪除代碼 ' + entry.code + ' 這場歷史紀錄嗎？\n只刪歷史列表，不會刪房間或學生成績。')) return;
+        const tomb = Object.assign({}, entry, { deleted: true, updatedAt: Date.now() });
+        try { await quizFbPut('/examHistory/' + encodeURIComponent(id) + '.json', tomb); mergeHistoryEntry(tomb); if (historyOpenId === id) historyOpenId = ''; renderHistory(); }
+        catch (e) { alert('刪除失敗，請再按一次。'); }
+        return;
+      }
+      if (action === 'open') {
+        try {
+          if (currentRoomCode && currentRoomData && currentRoomCode !== entry.code) await saveHistorySnapshot(currentRoomCode, currentRoomData, true).catch(() => {});
+          const room = await quizFbGet('/rooms/' + encodeURIComponent(entry.code) + '.json');
+          if (!room) { alert('這個代碼的房間已不存在，只能查看上方歷史成績。'); return; }
+          if (historyIdFor(entry.code, room) !== entry.id) { alert('這個代碼後來已重置或被新測驗使用，只能查看上方歷史成績，不能開啟舊房間。'); return; }
+          if (currentRoomRef) currentRoomRef.off();
+          currentRoomCode = entry.code; currentRoomData = room; currentRoomRef = db.ref('rooms/' + entry.code);
+          hasShownTop5ForCurrentRound = room.status === 'ended';
+          document.getElementById('teaRoomCode').textContent = entry.code;
+          document.getElementById('teaModeSelect').value = room.mode === 'sync' ? 'sync' : 'self';
+          document.getElementById('teaQuizTypeSelect').value = room.quizType || 'choice';
+          document.getElementById('teaShowFeedback').checked = room.showFeedback !== false;
+          document.getElementById('teaTotalScore').value = room.totalScore || 100;
+          document.getElementById('teaTimeLimit').value = room.timeLimitMinutes || '';
+          document.getElementById('teaQuestionCount').value = normalizeHistoryQuestions(room.questions).length || '';
+          renderTeacherQr(entry.code);
+          switchTeacherTab('monitor');
+          renderTeacherUI(room);
+          listenRoomAsTeacher();
+          if (room.status === 'waiting') openJoinQr();
+        } catch (e) { alert('開啟房間失敗，請檢查網路後再試一次。'); }
+      }
     }
 
     // =========================================================================
