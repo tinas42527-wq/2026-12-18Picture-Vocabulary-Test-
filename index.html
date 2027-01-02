@@ -672,26 +672,12 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
         </div>
 
         <div class="flex flex-wrap gap-2">
+          <button id="btnShowJoinQr" onclick="openJoinQr()" class="hidden px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">📱 學生加入 QR</button>
           <button onclick="createNewRoom()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold transition">🔄 換新代碼</button>
           <button id="btnStartQuiz" onclick="teacherStartQuiz()" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">▶ 開始測驗</button>
           <button id="btnNextQ" onclick="teacherNextQuestion()" class="hidden px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">下一題 ⏭</button>
           <button id="btnEndQuiz" onclick="teacherEndQuiz()" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">⏹ 結束測驗</button>
           <button onclick="teacherResetRoom()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">重置房間</button>
-        </div>
-      </div>
-
-      <!-- QR code 學生直接加入 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-teal-200 p-5 flex flex-wrap items-center gap-5">
-        <div class="flex-1 min-w-[260px]">
-          <h3 class="font-black text-lg text-slate-800 mb-1">📱 學生掃 QR code 直接加入</h3>
-          <p class="text-sm text-slate-500 leading-relaxed">把這個畫面投影給全班，學生掃 QR code 就直接到加入頁，測驗代碼自動填好，不會輸錯；只填班級、座號、姓名。</p>
-          <div id="teaJoinLink" class="mt-3 text-xs break-all text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-3 py-2"></div>
-          <button onclick="copyJoinLink()" class="mt-3 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">複製學生加入連結</button>
-          <span id="copyJoinMsg" class="ml-2 text-sm font-bold text-teal-700"></span>
-        </div>
-        <div class="text-center shrink-0 mx-auto">
-          <div id="teaQr" style="width:220px;height:220px;background:#fff;border:2px solid #93c5e8;border-radius:1rem;padding:8px"></div>
-          <div class="text-xs font-bold text-slate-500 mt-2">代碼 <span id="teaQrCode" class="tracking-widest">----</span></div>
         </div>
       </div>
 
@@ -871,6 +857,26 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
       </div>
     </section>
   </main>
+
+  <!-- 學生加入投影畫面：開房間後、學生加入前顯示，不放在教師控制台 -->
+  <div id="joinQrOverlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-label="學生掃 QR code 加入測驗">
+    <div class="bg-white rounded-3xl shadow-xl border border-teal-200 w-full max-w-lg max-h-[96dvh] overflow-y-auto p-5 sm:p-7 text-center">
+      <h2 class="font-black text-2xl text-slate-800 mb-1">📱 學生掃 QR code 加入測驗</h2>
+      <p class="text-sm text-slate-500 leading-relaxed mb-4">把這個畫面投影給全班，學生掃 QR code 就直接到加入頁，測驗代碼自動填好；只填班級、座號、姓名。</p>
+      <div id="teaQr" style="width:min(300px,72vw);height:min(300px,72vw);background:#fff;border:2px solid #93c5e8;border-radius:1rem;padding:8px;margin:0 auto"></div>
+      <div class="mt-3 text-slate-600 font-bold">測驗代碼 <span id="teaQrCode" class="text-3xl font-black tracking-[0.25em] text-teal-700 align-middle">----</span></div>
+      <div class="mt-1 text-sm font-bold text-slate-500">已加入：<span id="joinQrCount" class="text-teal-700">0</span> 人</div>
+      <div id="teaJoinLink" class="mt-3 text-xs break-all text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-3 py-2"></div>
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <button onclick="copyJoinLink()" class="px-4 py-2.5 rounded-xl border border-teal-300 hover:bg-teal-50 text-teal-800 text-sm font-bold transition">複製學生加入連結</button>
+        <button onclick="closeJoinQr('bank')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold transition">先設定題目</button>
+        <button onclick="closeJoinQr('monitor')" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">進入監考看板</button>
+        <button onclick="startQuizFromJoinQr()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">▶ 開始測驗</button>
+      </div>
+      <span id="copyJoinMsg" class="block mt-2 text-sm font-bold text-teal-700"></span>
+    </div>
+  </div>
+
 
 
   <!-- ==================== 雲端圖庫挑圖 ==================== -->
@@ -1504,6 +1510,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function goHome() {
       stopTimerDisplay();
       closeTop5Modal();
+      const jq=document.getElementById('joinQrOverlay'); if(jq)jq.classList.add('hidden');
       if (currentRoomRef) currentRoomRef.off();
       currentRoomRef = null;
       currentRoomCode = null;
@@ -1578,6 +1585,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try{await navigator.clipboard.writeText(url);document.getElementById('copyJoinMsg').textContent='已複製 ✓';}
       catch(e){window.prompt('複製學生加入連結',url);}
     }
+    function openJoinQr(){
+      if(!currentRoomCode)return;
+      renderTeacherQr(currentRoomCode);
+      document.getElementById('joinQrOverlay').classList.remove('hidden');
+    }
+    function closeJoinQr(tab){
+      document.getElementById('joinQrOverlay').classList.add('hidden');
+      if(tab)switchTeacherTab(tab);
+    }
+    function startQuizFromJoinQr(){
+      closeJoinQr('monitor');
+      teacherStartQuiz();
+    }
     function exitJoinMode(){
       const inp=document.getElementById('joinCode'); inp.readOnly=false; inp.value='';
       document.getElementById('joinHint').textContent='請輸入老師公告的 4 位數代碼與個人資料。';
@@ -1625,6 +1645,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         createdAt: Date.now()
       }).catch(err => alert('建立房間失敗：' + err.message));
       listenRoomAsTeacher();
+      openJoinQr();
     }
 
     function listenRoomAsTeacher() {
@@ -1667,6 +1688,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const endTime = mins > 0 ? Date.now() + mins * 60 * 1000 : null;
       hasShownTop5ForCurrentRound = false;
       closeTop5Modal();
+      closeJoinQr();
 
       currentRoomRef.update({
         status: 'playing',
@@ -1709,6 +1731,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         quizType: document.getElementById('teaQuizTypeSelect').value,
         questions: getQuestionsForQuiz()
       });
+      openJoinQr();
     }
 
     function renderTeacherUI(data) {
@@ -1722,6 +1745,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
           : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
 
+      document.getElementById('btnShowJoinQr').classList.toggle('hidden', data.status !== 'waiting');
+      const joinQrCount=document.getElementById('joinQrCount'); if(joinQrCount)joinQrCount.textContent=stats.totalPlayers;
+      if(data.status !== 'waiting')document.getElementById('joinQrOverlay').classList.add('hidden');
       document.getElementById('btnStartQuiz').classList.toggle('hidden', data.status === 'playing');
       document.getElementById('btnNextQ').classList.toggle('hidden', !(data.status === 'playing' && data.mode === 'sync'));
       document.getElementById('btnEndQuiz').classList.toggle('hidden', data.status !== 'playing');
