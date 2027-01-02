@@ -363,6 +363,31 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
 #tabBtn-monitor,#tabBtn-bank{white-space:nowrap}
 @media(max-width:640px){html body input[type=text],html body input[type=number],html body input[type=password],html body input[type=search],html body input:not([type]),html body textarea,#panel input[type=text],#panel input[type=number],#admin-page input[type=text],#admin-page input[type=number],.start-card input[type=text],#crop-modal input[type=text],#toolbar input[type=text]{font-size:16px!important}}
 </style>
+
+<style id="cloud-lib-pdf-20270102">
+#cloudLibModal{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:.75rem}
+#cloudLibModal.hidden{display:none}
+.cloud-lib-box{background:#fff;border-radius:1.25rem;width:100%;max-width:980px;max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.35)}
+.cloud-lib-head{padding:1rem 1.1rem .75rem;border-bottom:1px solid #d6ecfd}
+.cloud-lib-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.55rem;margin-top:.7rem}
+.cloud-lib-filters input,.cloud-lib-filters select{width:100%;min-width:0;padding:.55rem .7rem;border:1px solid #c4e4f9;border-radius:.75rem;background:#fff;font-size:.9rem}
+.cloud-lib-body{overflow-y:auto;padding:.9rem 1.1rem}
+.cloud-lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem}
+.cloud-lib-card{border:2px solid #d6ecfd;border-radius:1rem;overflow:hidden;background:#f8fbff;cursor:pointer;display:flex;flex-direction:column}
+.cloud-lib-card:has(input:checked){border-color:#0284c7;box-shadow:0 0 0 2px #bae6fd}
+.cloud-lib-card.is-imported{opacity:.62;cursor:default}
+.cloud-lib-thumb{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8rem;font-weight:700;overflow:hidden}
+.cloud-lib-thumb img{width:100%;height:100%;object-fit:contain}
+.cloud-lib-meta{padding:.55rem .65rem .65rem}
+.cloud-lib-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.cloud-lib-close{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:999px;background:#eef2f7;color:#475569;font-weight:900;cursor:pointer}
+.cloud-lib-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.75rem}
+.cloud-lib-actions button{padding:.4rem .65rem;border-radius:.65rem;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:.78rem;font-weight:800;cursor:pointer}
+.cloud-lib-card-top{display:flex;align-items:flex-start;gap:.4rem}
+.cloud-lib-card-sub{display:block;font-size:.72rem;color:#64748b;margin-top:.25rem;line-height:1.45}
+.cloud-lib-foot{padding:.8rem 1.1rem;border-top:1px solid #d6ecfd;display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;background:#fff}
+@media(max-width:640px){#cloudLibModal{padding:0}.cloud-lib-box{max-height:100dvh;height:100dvh;border-radius:0}.cloud-lib-filters{grid-template-columns:1fr 1fr}.cloud-lib-filters input{grid-column:1/-1}.cloud-lib-grid{grid-template-columns:1fr 1fr}.cloud-lib-foot button{flex:1 1 42%}}
+</style>
 </head>
 <body class="bg-sky-50/60 text-slate-800 min-h-screen flex flex-col"><div class="page-topbar"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #bcd8c8;border-radius:999px;background:rgba(255,255,255,.92);color:#2e7d5b;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:0 3px 10px rgba(70,110,160,.08);position:relative;z-index:50">←回總入口</a><button type="button" class="page-bgbtn" id="pageBgBtn" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false"><span id="pageBgLabel">🎨背景</span><span class="caret">▼</span></button></div><div class="page-bgmenu" id="pageBgMenu" role="menu" aria-label="背景漸層顏色與方向"><div class="mgh">背景顏色</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="page"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#eef6fe,#d6ecfd,#c4e4f9)"></span>🎨 本頁色系</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="rainbow"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dff7e8,#e3f0fc,#fde8f1,#fdf3d7,#e9e2fb)"></span>🌈 浪漫彩虹</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="mint"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7e8,#fdf6da,#d3ecfb)"></span>🌿 薄荷清晨</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="dream"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#e2ecfd,#e9e2fb,#fde8f1)"></span>💜 藍紫夢境</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="sunset"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#fdf3d7,#fdeeda,#f3eafd)"></span>🌇 奶油暖陽</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="ocean"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7ec,#d9f0fb,#e2ecfd)"></span>🌊 綠藍清新</button><div class="msep"></div><div class="mgh">漸層方向</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="auto"><span class="chk">✓</span>🔄 自動流動</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag"><span class="chk">✓</span>↘ 左上 → 右下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag2"><span class="chk">✓</span>↙ 右上 → 左下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="horiz"><span class="chk">✓</span>→ 左 → 右</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="vert"><span class="chk">✓</span>↓ 上 → 下</button><p class="mnote">顏色與方向選好會自動保存，下次打開還是這個背景（保存在這台裝置）。</p></div><script>(function(){var PAL={page:"🎨本頁色系",rainbow:"🎨浪漫彩虹",mint:"🎨薄荷清晨",dream:"🎨藍紫夢境",sunset:"🎨奶油暖陽",ocean:"🎨綠藍清新"};var DIR={auto:"自動流動",diag:"左上→右下",diag2:"右上→左下",horiz:"左→右",vert:"上→下"};var btn=document.getElementById("pageBgBtn"),menu=document.getElementById("pageBgMenu"),label=document.getElementById("pageBgLabel");if(!btn||!menu)return;function sync(){var p=document.documentElement.dataset.pagebgpalette||"page",d=document.documentElement.dataset.pagebgdir||"diag";label.textContent=PAL[p]||PAL.page;btn.title="背景："+(PAL[p]||PAL.page)+"・"+(DIR[d]||DIR.diag);menu.querySelectorAll(".mopt").forEach(function(o){var on=o.dataset.kind==="palette"?o.dataset.mode===p:o.dataset.mode===d;o.classList.toggle("sel",on);o.setAttribute("aria-checked",on?"true":"false");});}function save(){try{localStorage.setItem("quizBg",JSON.stringify({palette:document.documentElement.dataset.pagebgpalette,dir:document.documentElement.dataset.pagebgdir}));}catch(e){}}function close(){menu.classList.remove("open");btn.setAttribute("aria-expanded","false");}function open(){sync();menu.classList.add("open");btn.setAttribute("aria-expanded","true");var r=btn.getBoundingClientRect(),w=menu.offsetWidth;menu.style.top=(r.bottom+8)+"px";menu.style.left=Math.max(12,Math.min(r.right-w,window.innerWidth-w-12))+"px";}btn.onclick=function(e){e.stopPropagation();menu.classList.contains("open")?close():open();};menu.querySelectorAll(".mopt").forEach(function(o){o.onclick=function(){if(o.dataset.kind==="palette")document.documentElement.dataset.pagebgpalette=o.dataset.mode;else document.documentElement.dataset.pagebgdir=o.dataset.mode;save();sync();};});document.addEventListener("click",function(e){if(menu.classList.contains("open")&&!menu.contains(e.target)&&!btn.contains(e.target))close();});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("open")){close();btn.focus();}});window.addEventListener("scroll",function(){if(menu.classList.contains("open"))close();},{passive:true});window.addEventListener("resize",function(){if(menu.classList.contains("open"))close();});menu.addEventListener("scroll",function(e){e.stopPropagation();},{passive:true});sync();})();</script>
 
@@ -412,7 +437,7 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
             <div class="w-14 h-14 shrink-0 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl group-hover:scale-105 transition">🧑‍🏫</div>
             <h3 class="text-xl font-bold text-slate-800">我是老師</h3>
           </div>
-          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片（跨電腦自動同步）、控時測驗並匯出成績 CSV。</p>
+          <p class="text-slate-500 text-sm leading-relaxed">建立測驗房間、批次匯入 ZIP 手語圖片（跨電腦自動同步）、控時測驗、從雲端圖庫抓圖出題，並匯出成績 CSV／PDF。</p>
           <span class="inline-flex items-center gap-1 mt-5 text-amber-600 font-bold text-sm">進入主控台 →</span>
         </button>
       </div>
@@ -673,7 +698,7 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
       <!-- 教師分頁切換 -->
       <div class="flex gap-2 border-b border-slate-200">
         <button onclick="switchTeacherTab('monitor')" id="tabBtn-monitor" class="px-5 py-2.5 text-sm font-bold border-b-2 border-teal-600 text-teal-700">📡 即時監考看板</button>
-        <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（雲端同步 / 勾選 / ZIP）</button>
+        <button onclick="switchTeacherTab('bank')" id="tabBtn-bank" class="px-5 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">📚 題庫管理（雲端圖庫 / 勾選 / ZIP）</button>
       </div>
 
       <!-- 分頁一：即時監考 -->
@@ -697,6 +722,9 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
               </button>
               <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
                 📥 匯出成績 CSV
+              </button>
+              <button onclick="exportScoresPDF()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                🖨️ 成績 PDF
               </button>
             </div>
           </div>
@@ -725,6 +753,14 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
       <div id="tab-bank" class="hidden grid lg:grid-cols-3 gap-6">
         <!-- 左側欄：ZIP 批次匯入 + 單題新增/編輯 -->
         <div class="space-y-6">
+          <!-- 雲端圖庫抓圖卡片 -->
+          <div class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-2xl shadow-sm border border-sky-200 p-5">
+            <h3 class="font-bold text-sky-900 mb-1">☁️ 從雲端圖庫抓圖當題目</h3>
+            <p class="text-xs text-sky-800/80 leading-relaxed mb-3">直接挑雲端詞彙圖庫的圖加入題庫，圖名自動當標準答案，冊別／單元自動帶入。綜合活動圖不會列出；挑選時請確認圖片上沒有印答案文字。</p>
+            <button type="button" onclick="openCloudLibrary()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">開啟雲端圖庫挑圖</button>
+            <p id="cloudLibCardStatus" class="hidden text-xs font-bold text-sky-800 text-center mt-2"></p>
+          </div>
+
           <!-- ZIP 批次匯入卡片 -->
           <div class="bg-gradient-to-br from-teal-50 to-emerald-50 rounded-2xl shadow-sm border border-teal-200 p-5">
             <h3 class="font-bold text-teal-900 mb-1 flex items-center gap-1.5">📦 ZIP 壓縮檔批次匯入</h3>
@@ -835,6 +871,45 @@ main button.bg-teal-600.rounded-full::before{content:'✓ ';font-weight:900}
       </div>
     </section>
   </main>
+
+
+  <!-- ==================== 雲端圖庫挑圖 ==================== -->
+  <div id="cloudLibModal" class="hidden" role="dialog" aria-modal="true" aria-label="從雲端圖庫挑圖">
+    <div class="cloud-lib-box">
+      <div class="cloud-lib-head">
+        <div class="cloud-lib-title-row">
+          <div>
+            <h3 class="font-black text-lg text-slate-800">☁️ 從雲端圖庫抓圖當題目</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">勾選圖片後按「加入題庫」，圖名會當標準答案。請確認圖片上沒有印答案文字；綜合活動圖已自動排除。</p>
+          </div>
+          <button type="button" onclick="closeCloudLibrary()" class="cloud-lib-close">✕</button>
+        </div>
+        <div class="cloud-lib-filters">
+          <input id="cloudLibSearch" type="search" placeholder="搜尋詞彙…" oninput="cloudLibVisible=60;renderCloudLibrary()" />
+          <select id="cloudLibBookFilter" onchange="buildCloudLibUnitFilter();cloudLibVisible=60;renderCloudLibrary()"><option value="">全部冊別</option></select>
+          <select id="cloudLibUnitFilter" onchange="cloudLibVisible=60;renderCloudLibrary()"><option value="">全部單元</option></select>
+        </div>
+        <div class="cloud-lib-actions">
+          <span id="cloudLibCount" class="text-xs font-bold text-sky-800">尚未載入</span>
+          <button type="button" onclick="selectFilteredCloudLib()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-300 text-sky-700 hover:bg-sky-50">全選目前篩選</button>
+          <button type="button" onclick="cloudLibSelected.clear();renderCloudLibrary()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">清除勾選</button>
+          <button type="button" onclick="loadCloudLibrary(true)" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">重新載入圖庫</button>
+        </div>
+        <p id="cloudLibStatus" class="hidden text-xs font-bold text-sky-800 mt-2"></p>
+      </div>
+      <div class="cloud-lib-body">
+        <div id="cloudLibGrid" class="cloud-lib-grid"></div>
+        <div class="text-center mt-4">
+          <button id="cloudLibMoreBtn" type="button" onclick="cloudLibVisible+=60;renderCloudLibrary()" class="hidden px-5 py-2.5 rounded-xl border border-sky-300 text-sky-700 text-sm font-bold hover:bg-sky-50">顯示更多</button>
+        </div>
+      </div>
+      <div class="cloud-lib-foot">
+        <span id="cloudLibSelectedCount" class="text-sm font-black text-slate-700 mr-auto">已勾選 0 張</span>
+        <button type="button" onclick="closeCloudLibrary()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold hover:bg-slate-50">取消</button>
+        <button id="cloudLibImportBtn" type="button" onclick="importCloudLibrary()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">加入題庫</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== 慶祝視窗：TOP 5 榮譽榜 + 花灑動畫 ==================== -->
   <div id="top5Modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
@@ -1733,6 +1808,85 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       a.click();
     }
 
+
+    function exportScoresPDF() {
+      if (!currentRoomData || !currentRoomData.players || Object.keys(currentRoomData.players).length === 0) {
+        return alert('目前還沒有學生成績可以匯出！');
+      }
+      const win = window.open('', '_blank');
+      if (!win) return alert('瀏覽器擋住了列印視窗，請允許彈出視窗後再按一次「成績 PDF」。');
+      const qs = Array.isArray(currentRoomData.questions) ? currentRoomData.questions : Object.values(currentRoomData.questions || {});
+      const maxScore = currentRoomData.totalScore || 100;
+      const players = Object.values(currentRoomData.players || {});
+      const rankOf = p => 1 + players.filter(x => (x.score || 0) > (p.score || 0)).length;
+      const num = v => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isNaN(n) ? 9999 : n; };
+      const sorted = [...players].sort((a, b) =>
+        num(a.className) - num(b.className) ||
+        String(a.className || '').localeCompare(String(b.className || ''), 'zh-Hant', { numeric: true }) ||
+        num(a.seatNo) - num(b.seatNo) ||
+        String(a.studentName || a.name || '').localeCompare(String(b.studentName || b.name || ''), 'zh-Hant'));
+      const finished = players.filter(p => currentRoomData.status === 'ended' || (qs.length > 0 && p.answers && Object.keys(p.answers).length >= qs.length)).length;
+      const avg = players.length ? Math.round(players.reduce((sum, p) => sum + (p.score || 0), 0) / players.length * 10) / 10 : 0;
+      const dateText = new Date().toLocaleString('zh-TW', { hour12: false });
+      const rows = sorted.map(p => {
+        const answered = p.answers ? Object.keys(p.answers).length : 0;
+        const done = answered >= qs.length || currentRoomData.status === 'ended';
+        return `<tr>
+          <td>${escapeHtml(p.className || '-')}</td>
+          <td>${escapeHtml(p.seatNo || '-')}</td>
+          <td class="name">${escapeHtml(p.studentName || p.name || '-')}</td>
+          <td>${answered} / ${qs.length}</td>
+          <td>${p.correctCount || 0}</td>
+          <td class="score">${p.score || 0}</td>
+          <td>${rankOf(p)}</td>
+          <td>${done ? '已完成' : '作答中'}</td>
+        </tr>`;
+      }).join('');
+      const answerRows = qs.map((q, i) => `<tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(q.book || '')}・${escapeHtml(q.unit || '')}</td>
+          <td class="name">${escapeHtml((q.answers || []).join('、'))}</td>
+        </tr>`).join('');
+      win.document.open();
+      win.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">
+        <title>手語測驗成績_${escapeHtml(currentRoomCode || '')}</title>
+        <style>
+          @page { size: A4; margin: 14mm 12mm; }
+          * { box-sizing: border-box; }
+          body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #1e293b; margin: 0; }
+          h1 { font-size: 22px; margin: 0 0 4px; }
+          h2 { font-size: 16px; margin: 0 0 8px; }
+          .meta { font-size: 12.5px; color: #475569; margin-bottom: 14px; line-height: 1.7; }
+          table { width: 100%; border-collapse: collapse; font-size: 13px; }
+          thead { display: table-header-group; }
+          th { background: #e0f2fe; border: 1px solid #bae6fd; padding: 7px 6px; text-align: center; }
+          td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; }
+          tbody tr { break-inside: avoid; page-break-inside: avoid; }
+          tbody tr:nth-child(even) td { background: #f8fafc; }
+          td.name { text-align: left; font-weight: 700; }
+          td.score { font-weight: 900; font-size: 15px; }
+          .answers { break-before: page; page-break-before: always; }
+          .hint { font-size: 11.5px; color: #64748b; margin-top: 10px; }
+          @media print { .no-print { display: none !important; } }
+        </style></head><body>
+        <button class="no-print" onclick="window.print()" style="float:right;padding:8px 16px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer">列印／存成 PDF</button>
+        <h1>手語辭彙測驗成績</h1>
+        <div class="meta">測驗代碼：${escapeHtml(currentRoomCode || '-')}　題數：${qs.length} 題　滿分：${maxScore} 分<br>
+        參加：${players.length} 人　已完成：${finished} 人　平均：${avg} 分　匯出時間：${escapeHtml(dateText)}</div>
+        <table>
+          <thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>進度</th><th>答對題數</th><th>分數</th><th>名次</th><th>狀態</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p class="hint">名次依分數計算，同分同名次；表格依班級、座號排列，方便登錄成績。</p>
+        ${qs.length ? `<div class="answers"><h2>題目答案一覽</h2>
+          <table><thead><tr><th style="width:56px">題號</th><th style="width:34%">冊別・單元</th><th>標準答案</th></tr></thead>
+          <tbody>${answerRows}</tbody></table></div>` : ''}
+        </body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 350);
+    }
+
     // =========================================================================
     // 6. 學生端邏輯（讀取班級、座號、姓名 3 欄）
     // =========================================================================
@@ -2458,6 +2612,294 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       expandedBooks = { '第一冊': true };
       saveBank(true);
       renderBank();
+    }
+
+
+    // =========================================================================
+    // 9. 雲端詞彙圖庫抓圖（tsl-learning Firebase：imagesIndex / images）
+    // =========================================================================
+    const CLOUD_LIB_FB = 'https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app';
+    let cloudLibItems = [];
+    let cloudLibLoaded = false;
+    let cloudLibSelected = new Set();
+    let cloudLibVisible = 60;
+    let cloudLibThumbCache = {};
+    let cloudLibThumbQueue = [];
+    let cloudLibThumbActive = 0;
+    let cloudLibImporting = false;
+
+    function cloudLibNames(rec) {
+      const n = rec && rec.names;
+      let list = [];
+      if (Array.isArray(n)) list = n;
+      else if (n && typeof n === 'object') list = Object.keys(n).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(k => n[k]);
+      return list.filter(Boolean).map(x => String(x).replace(/\.(jpe?g|png|webp|gif|bmp)$/i, '').trim()).filter(Boolean);
+    }
+
+    function cloudLibMetaVal(v) {
+      if (v && typeof v === 'object') {
+        const vals = Object.values(v).filter(x => x !== '' && x != null);
+        return vals.length ? vals[0] : '';
+      }
+      return v == null ? '' : v;
+    }
+
+    function cloudLibBookLabel(rawBook, text) {
+      let n = '';
+      const raw = String(cloudLibMetaVal(rawBook) || '').trim();
+      const m1 = raw.match(/第\s*0*(\d+)\s*冊/) || raw.match(/^0*(\d+)$/);
+      if (m1) n = m1[1];
+      if (!n) {
+        const m2 = String(text || '').match(/第\s*0*(\d+)\s*冊/);
+        if (m2) n = m2[1];
+      }
+      if (!n) return raw || '未分類';
+      const matches = getUniqueBooks().filter(b => b.includes('第' + n + '冊'));
+      return matches.length === 1 ? matches[0] : '第' + n + '冊';
+    }
+
+    function cloudLibUnitLabel(rawUnit, text) {
+      const raw = String(cloudLibMetaVal(rawUnit) || '').trim();
+      const m1 = raw.match(/第?\s*0*(\d+)\s*單元/) || raw.match(/^0*(\d+)$/);
+      if (m1) return '第' + m1[1] + '單元';
+      const m2 = String(text || '').match(/單元\s*0*(\d+)/);
+      if (m2) return '第' + m2[1] + '單元';
+      return raw || '未分類';
+    }
+
+    function normalizeCloudLibItem(id, rec) {
+      if (!rec || typeof rec !== 'object' || rec.library === false) return null;
+      const names = cloudLibNames(rec);
+      if (names.length === 0) return null;
+      const text = names.join(' ') + ' ' + (rec.src || '');
+      const isPractice = rec.category === 'practice' || !!rec.section ||
+        /(綜合活動|對話練習|看圖說故事|看圖回答問題|句型及練習|句型一|句型二)/.test(text);
+      if (isPractice) return null;
+      return {
+        id: String(rec.id || id),
+        names,
+        src: rec.src || '',
+        book: cloudLibBookLabel(rec.book, text),
+        unit: cloudLibUnitLabel(rec.unit, text)
+      };
+    }
+
+    function setCloudLibStatus(text, show = true) {
+      const el = document.getElementById('cloudLibStatus');
+      if (!el) return;
+      el.textContent = text || '';
+      el.classList.toggle('hidden', !show || !text);
+    }
+
+    function openCloudLibrary() {
+      document.getElementById('cloudLibModal').classList.remove('hidden');
+      if (cloudLibLoaded) renderCloudLibrary();
+      else loadCloudLibrary(false);
+    }
+
+    function closeCloudLibrary() {
+      document.getElementById('cloudLibModal').classList.add('hidden');
+    }
+
+    async function loadCloudLibrary(force) {
+      if (cloudLibLoaded && !force) { renderCloudLibrary(); return; }
+      setCloudLibStatus('⏳ 正在載入雲端圖庫清單…');
+      document.getElementById('cloudLibGrid').innerHTML = '<div class="text-sm text-slate-400 py-10 text-center" style="grid-column:1/-1">載入中…</div>';
+      try {
+        const res = await fetch(CLOUD_LIB_FB + '/imagesIndex.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        cloudLibItems = [];
+        if (data && typeof data === 'object') {
+          Object.keys(data).forEach(id => {
+            const item = normalizeCloudLibItem(id, data[id]);
+            if (item) cloudLibItems.push(item);
+          });
+        }
+        const bookNum = b => { const m = String(b).match(/第\s*0*(\d+)\s*冊/); return m ? parseInt(m[1], 10) : 999; };
+        const unitNum = u => { const m = String(u).match(/第\s*0*(\d+)\s*單元/); return m ? parseInt(m[1], 10) : 999; };
+        cloudLibItems.sort((a, b) =>
+          bookNum(a.book) - bookNum(b.book) ||
+          a.book.localeCompare(b.book, 'zh-Hant', { numeric: true }) ||
+          unitNum(a.unit) - unitNum(b.unit) ||
+          a.names[0].localeCompare(b.names[0], 'zh-Hant'));
+        cloudLibLoaded = true;
+        const validIds = new Set(cloudLibItems.map(x => x.id));
+        cloudLibSelected.forEach(id => { if (!validIds.has(id)) cloudLibSelected.delete(id); });
+        buildCloudLibBookFilter();
+        setCloudLibStatus('');
+        renderCloudLibrary();
+      } catch (err) {
+        console.error('載入雲端圖庫失敗：', err);
+        setCloudLibStatus('❌ 讀不到雲端圖庫（' + err.message + '），請檢查網路後按「重新載入圖庫」。');
+        document.getElementById('cloudLibGrid').innerHTML = '<div class="text-sm text-slate-400 py-10 text-center" style="grid-column:1/-1">載入失敗</div>';
+        document.getElementById('cloudLibCount').textContent = '載入失敗';
+      }
+    }
+
+    function buildCloudLibBookFilter() {
+      const sel = document.getElementById('cloudLibBookFilter');
+      const cur = sel.value;
+      const books = [...new Set(cloudLibItems.map(x => x.book))];
+      sel.innerHTML = '<option value="">全部冊別</option>' + books.map(b =>
+        `<option value="${escapeHtml(b)}">${escapeHtml(b)}（${cloudLibItems.filter(x => x.book === b).length}）</option>`).join('');
+      if (books.includes(cur)) sel.value = cur;
+      buildCloudLibUnitFilter();
+    }
+
+    function buildCloudLibUnitFilter() {
+      const book = document.getElementById('cloudLibBookFilter').value;
+      const sel = document.getElementById('cloudLibUnitFilter');
+      const cur = sel.value;
+      const pool = book ? cloudLibItems.filter(x => x.book === book) : cloudLibItems;
+      const units = [...new Set(pool.map(x => x.unit))].sort((a, b) => a.localeCompare(b, 'zh-Hant', { numeric: true }));
+      sel.innerHTML = '<option value="">全部單元</option>' + units.map(u =>
+        `<option value="${escapeHtml(u)}">${escapeHtml(u)}（${pool.filter(x => x.unit === u).length}）</option>`).join('');
+      if (units.includes(cur)) sel.value = cur;
+    }
+
+    function filteredCloudLibItems() {
+      const kw = (document.getElementById('cloudLibSearch').value || '').trim().toLowerCase();
+      const book = document.getElementById('cloudLibBookFilter').value;
+      const unit = document.getElementById('cloudLibUnitFilter').value;
+      return cloudLibItems.filter(x => {
+        if (book && x.book !== book) return false;
+        if (unit && x.unit !== unit) return false;
+        if (kw && !(x.names.join(' ') + ' ' + x.src + ' ' + x.book + ' ' + x.unit).toLowerCase().includes(kw)) return false;
+        return true;
+      });
+    }
+
+    function cloudLibAlreadyImported(item) {
+      return questions.some(q => q.libraryId === item.id) ||
+        isDuplicateQuestion(item.book, item.unit, item.names);
+    }
+
+    function toggleCloudLibItem(encId, checked) {
+      const id = decodeURIComponent(encId);
+      if (checked) cloudLibSelected.add(id); else cloudLibSelected.delete(id);
+      updateCloudLibSelectedCount();
+    }
+
+    function updateCloudLibSelectedCount() {
+      document.getElementById('cloudLibSelectedCount').textContent = '已勾選 ' + cloudLibSelected.size + ' 張';
+      const btn = document.getElementById('cloudLibImportBtn');
+      btn.disabled = cloudLibImporting || cloudLibSelected.size === 0;
+      btn.style.opacity = btn.disabled ? '.45' : '';
+      btn.textContent = cloudLibImporting ? '加入中…' : ('加入題庫' + (cloudLibSelected.size ? '（' + cloudLibSelected.size + ' 題）' : ''));
+    }
+
+    function selectFilteredCloudLib() {
+      filteredCloudLibItems().forEach(item => {
+        if (!cloudLibAlreadyImported(item)) cloudLibSelected.add(item.id);
+      });
+      renderCloudLibrary();
+    }
+
+    function renderCloudLibrary() {
+      const grid = document.getElementById('cloudLibGrid');
+      if (!grid) return;
+      const list = filteredCloudLibItems();
+      document.getElementById('cloudLibCount').textContent =
+        '圖庫詞彙圖共 ' + cloudLibItems.length + ' 張，目前篩選 ' + list.length + ' 張';
+      const shown = list.slice(0, cloudLibVisible);
+      if (shown.length === 0) {
+        grid.innerHTML = '<div class="text-sm text-slate-400 py-10 text-center" style="grid-column:1/-1">沒有符合的圖，請換冊別／單元或搜尋詞。</div>';
+      } else {
+        grid.innerHTML = shown.map(item => {
+          const imported = cloudLibAlreadyImported(item);
+          const checked = cloudLibSelected.has(item.id);
+          const encId = encodeURIComponent(item.id);
+          return `<label class="cloud-lib-card ${imported ? 'is-imported' : ''}">
+            <span class="cloud-lib-thumb" data-lib-thumb="${escapeHtml(item.id)}">${cloudLibThumbCache[item.id] ? `<img src="${cloudLibThumbCache[item.id]}" alt="">` : '載入圖片…'}</span>
+            <span class="cloud-lib-meta">
+              <span class="cloud-lib-card-top">
+                <input type="checkbox" ${checked ? 'checked' : ''} ${imported ? 'disabled' : ''} onchange="toggleCloudLibItem('${encId}', this.checked)" class="w-4 h-4 mt-0.5 accent-sky-600 shrink-0" />
+                <span class="font-bold text-sm text-slate-800 leading-snug">${escapeHtml(item.names.join('、'))}</span>
+              </span>
+              <span class="cloud-lib-card-sub">${escapeHtml(item.book)}・${escapeHtml(item.unit)}${imported ? '・<b class="text-teal-700">已在題庫</b>' : ''}</span>
+            </span>
+          </label>`;
+        }).join('');
+        shown.forEach(item => { if (!cloudLibThumbCache[item.id]) queueCloudLibThumb(item.id); });
+      }
+      document.getElementById('cloudLibMoreBtn').classList.toggle('hidden', list.length <= cloudLibVisible);
+      updateCloudLibSelectedCount();
+    }
+
+    function queueCloudLibThumb(id) {
+      if (cloudLibThumbQueue.includes(id)) return;
+      cloudLibThumbQueue.push(id);
+      pumpCloudLibThumbs();
+    }
+
+    function pumpCloudLibThumbs() {
+      while (cloudLibThumbActive < 4 && cloudLibThumbQueue.length) {
+        const id = cloudLibThumbQueue.shift();
+        cloudLibThumbActive++;
+        fetchCloudLibImage(id).then(url => {
+          document.querySelectorAll('[data-lib-thumb]').forEach(el => {
+            if (el.getAttribute('data-lib-thumb') === id) {
+              el.innerHTML = url ? `<img src="${url}" alt="">` : '圖片載入失敗';
+            }
+          });
+        }).catch(() => {}).then(() => { cloudLibThumbActive--; pumpCloudLibThumbs(); });
+      }
+    }
+
+    async function fetchCloudLibImage(id) {
+      if (cloudLibThumbCache[id]) return cloudLibThumbCache[id];
+      const res = await fetch(CLOUD_LIB_FB + '/images/' + encodeURIComponent(id) + '.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const url = data && data.data ? data.data : '';
+      if (url) cloudLibThumbCache[id] = url;
+      return url;
+    }
+
+    async function importCloudLibrary() {
+      if (cloudLibImporting) return;
+      const items = cloudLibItems.filter(x => cloudLibSelected.has(x.id));
+      if (items.length === 0) return alert('請先勾選要加入題庫的圖片！');
+      cloudLibImporting = true;
+      updateCloudLibSelectedCount();
+      let added = 0, skipped = 0, failed = 0;
+      for (const item of items) {
+        setCloudLibStatus(`⏳ 加入中：已新增 ${added} 題，跳過 ${skipped} 題，失敗 ${failed} 題（共 ${items.length} 張）…`);
+        if (cloudLibAlreadyImported(item)) { skipped++; cloudLibSelected.delete(item.id); continue; }
+        try {
+          const dataUrl = await fetchCloudLibImage(item.id);
+          if (!dataUrl) throw new Error('圖庫沒有這張圖的資料');
+          const compressed = dataUrl.startsWith('data:') ? await compressDataUrl(dataUrl) : dataUrl;
+          questions.push({
+            id: 'lib_' + item.id.replace(/[.#$\/\[\]]/g, '_'),
+            book: item.book,
+            unit: item.unit,
+            image: compressed,
+            answers: item.names,
+            hint: '',
+            source: 'cloud-library',
+            libraryId: item.id
+          });
+          expandedBooks[item.book] = true;
+          added++;
+          cloudLibSelected.delete(item.id);
+        } catch (err) {
+          console.error('雲端圖庫加入失敗：', item, err);
+          failed++;
+        }
+      }
+      cloudLibImporting = false;
+      if (added > 0) {
+        saveBank(true);
+        renderBank();
+      }
+      const msg = `✅ 完成：新增 ${added} 題${skipped ? '，跳過已在題庫 ' + skipped + ' 題' : ''}${failed ? '，失敗 ' + failed + ' 張（仍勾選，可再按加入）' : ''}。`;
+      setCloudLibStatus(msg);
+      const cardStatus = document.getElementById('cloudLibCardStatus');
+      if (cardStatus) { cardStatus.textContent = msg; cardStatus.classList.remove('hidden'); }
+      renderCloudLibrary();
+      setCloudLibStatus(msg);
     }
 
     function escapeHtml(str) {
